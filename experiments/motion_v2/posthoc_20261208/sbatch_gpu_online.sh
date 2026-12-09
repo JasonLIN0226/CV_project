@@ -97,6 +97,7 @@ set +e
   --longgap-dataset "$d2/results/motion_v2/step3_4/cpu/data/dataset" \
   --longgap-features "$d2/results/motion_v2/step3_4_recovery1/gpu/longgap_features" \
   --students-dir "$d2/results/motion_v2/step3_4_recovery1/gpu/students" \
+  --reference-17925 "$d2/results/motion_v2/step3_4_recovery1/gpu" \
   --snapshots "$snapshots" --steps "$steps" --device cuda:0 --deadline-seconds 3300 \
   --out "$out" ${resume[@]+"${resume[@]}"} &
 child=$!

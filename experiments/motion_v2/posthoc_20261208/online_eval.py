@@ -43,6 +43,11 @@ Additions (none touches the evaluation itself)
   hard deadline.  Every finished run is written atomically, so a stopped or
   preempted job can be resumed with ``--resume`` without repeating finished
   runs (outputs are never overwritten).
+* Attention sanity check (task doc 4.2.2) with --reference-17925: right after the
+  attention baseline of an interval, its arrays are compared with 17925's
+  raw losses (success equal, feature/position within ATTENTION_RTOL); on a
+  mismatch the run stops before any student run (status
+  stopped_attention_sanity_failed), so no GPU time goes to a broken path.
 * Resume after a hard stop (SIGKILL, node loss, OOM; no status file written):
   the attempt number is 1 + the largest number of any status/environment
   attempt file, interrupted ``.partial`` writes included, so a killed
@@ -90,6 +95,7 @@ EXPORT_INVENTORY = ("results/motion_v2/step3_4_recovery1/terminal_evidence/repo/
                     "step3_4_recovery1/gpu/artifact_sha256.json")
 
 STOP = {"signal": None}
+ATTENTION_RTOL = 1e-3  # attention sanity check vs 17925 (see attention_sanity)
 ATTEMPT_FILE = re.compile(r"(status|environment)_attempt_(\d+)\.json(\.partial)?")
 
 
@@ -188,6 +194,44 @@ def recover_interrupted_writes(out, attempt):
             partial.unlink()
             removed.append(f"{folder.name}/{partial.name}")
     return moved, removed
+
+
+def is_attention(run):
+    return run["kind"] == "baseline" and run.get("policy") == "attention"
+
+
+def attention_sanity(reference_dir, interval, arrays, pair_ids):
+    """Task doc 4.2.2: the attention baseline must reproduce 17925 (ordinary success 100%, h3 position MSE
+    0.00914680).  Compared array by array with run 0 of 17925's online/<interval>/raw_losses/baseline_attention.npz
+    (attention is deterministic; 17925 stored three identical runs): success equal, feature and position within a
+    relative ATTENTION_RTOL (CPU smoke tests differ from the A100 by ~1e-4; the same A100 stack should give 0)."""
+    import numpy as np
+    path = Path(reference_dir) / "online" / interval / "raw_losses" / "baseline_attention.npz"
+    pairs = len(pair_ids)
+    with np.load(path, allow_pickle=False) as f:
+        theirs = {k: f[k] for k in f.files}
+    record = {"reference": str(path), "reference_sha256": sha256_file(path), "pairs_compared": pairs}
+    if not np.array_equal(np.asarray(theirs["pair_ids"][:pairs]).astype(str), np.asarray(pair_ids).astype(str)):
+        return dict(record, passed=False, reason="pair ids differ")
+    ok = bool(np.array_equal(np.asarray(arrays["success"]), theirs["success"][0][:pairs]))
+    record["success_equal"] = ok
+    record["success_rate"] = float(np.asarray(arrays["success"]).mean())
+    record["success_rate_17925"] = float(theirs["success"][0][:pairs].mean())
+    worst = 0.0
+    for key in ("feature", "position"):
+        a = np.asarray(arrays[key], np.float64)
+        b = np.asarray(theirs[key][0][:, :pairs], np.float64)
+        if a.shape != b.shape:
+            return dict(record, passed=False, reason=f"{key} shape {a.shape} vs {b.shape}")
+        rel = float((np.abs(a - b) / np.maximum(np.abs(b), 1e-12)).max())
+        record[key] = {"bitwise_equal": bool(np.array_equal(arrays[key], theirs[key][0][:, :pairs])),
+                       "max_abs_diff": float(np.abs(a - b).max()), "max_rel_diff": rel}
+        worst = max(worst, rel)
+    record["position_mse_h3_mean"] = float(np.asarray(arrays["position"], np.float64)[..., 0].mean())
+    record["position_mse_h3_mean_17925"] = float(np.asarray(theirs["position"][0][:, :pairs], np.float64)[..., 0].mean())
+    record["max_rel_diff"] = worst
+    record["passed"] = ok and worst <= ATTENTION_RTOL
+    return record
 
 
 def load_core():
@@ -380,6 +424,10 @@ def main(argv=None):
     parser.add_argument("--deadline-seconds", type=float, default=3300.0)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--resume", action="store_true", help="continue an earlier run of the same config")
+    parser.add_argument("--reference-17925", type=Path, default=None,
+                        help="17925 gpu folder: the attention baseline of each interval must reproduce its "
+                             "online/<interval>/raw_losses/baseline_attention.npz, else the run stops before any "
+                             "student run of that interval (task doc 4.2.2 sanity check)")
     args = parser.parse_args(argv)
     for sig in (signal.SIGTERM, signal.SIGINT, signal.SIGUSR1):
         signal.signal(sig, _on_signal)
@@ -412,6 +460,8 @@ def main(argv=None):
               "code_sha256": {name: sha256_file(MOTION / name) for name in
                               ("step34_core.py", "step34_students.py", "reader_v2.py")},
               "this_file_sha256": sha256_file(Path(__file__)),
+              "reference_17925": str(args.reference_17925.resolve()) if args.reference_17925 else None,
+              "attention_sanity_tolerance": {"success": "equal", "feature_position_max_rel_diff": ATTENTION_RTOL},
               "test_or_confirmation_data_opened": False, "hidden_parent_types_opened": False}
     out = args.out
     if args.resume:
@@ -524,6 +574,15 @@ def main(argv=None):
                 if sha256_file(folder / (name + ".npz")) != info["npz_sha256"]:
                     raise ValueError("finished run file changed: " + name)
                 status["skipped_existing_runs"].append(interval + "/" + name)
+                if is_attention(run) and args.reference_17925 is not None:
+                    with np.load(folder / (name + ".npz"), allow_pickle=False) as old:
+                        check = attention_sanity(args.reference_17925, interval, {k: old[k] for k in old.files},
+                                                 pair_ids)
+                    status.setdefault("attention_sanity", {})[interval] = check
+                    if not check["passed"]:
+                        status["status"] = "stopped_attention_sanity_failed"
+                        status["stopped_before_run"] = "after " + interval + "/" + name
+                        break
                 continue
             for leftover in folder.glob(name + ".*.partial"):
                 leftover.unlink()  # an interrupted write of this run (own output only)
@@ -576,6 +635,15 @@ def main(argv=None):
             print(json.dumps({"run": interval + "/" + name, "seconds": round(seconds, 2),
                               "success": info["success_rate"], "copied": info["duplicate_of"] is not None,
                               "elapsed": round(guard.elapsed(), 1)}), flush=True)
+            if is_attention(run) and args.reference_17925 is not None:
+                check = attention_sanity(args.reference_17925, interval, arrays, pair_ids)
+                status.setdefault("attention_sanity", {})[interval] = check
+                print(json.dumps({"attention_sanity": interval, "passed": check["passed"],
+                                  "max_rel_diff": check.get("max_rel_diff")}), flush=True)
+                if not check["passed"]:  # do not spend GPU time on students when the attention path is off
+                    status["status"] = "stopped_attention_sanity_failed"
+                    status["stopped_before_run"] = "after " + interval + "/" + name
+                    break
         else:
             status["status"] = "completed"
     except BaseException as exc:  # record and re-raise; finished runs stay valid

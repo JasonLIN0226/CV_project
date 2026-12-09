@@ -152,7 +152,7 @@ if [[ "$(rc_of gate)" == 0 ]]; then
       --dataset "$old/results/motion_v2/v2_2/step1/data/dataset" \
       --longgap-dataset "$d2/results/motion_v2/step3_4/cpu/data/dataset" \
       --longgap-features "$gpu17925/longgap_features" \
-      --students-dir "$gpu17925/students" \
+      --students-dir "$gpu17925/students" --reference-17925 "$gpu17925" \
       --snapshots "$snap" --steps "$steps" --device cuda:0 --deadline-seconds "$deadline" --out "$online"
   else
     echo "not enough time left for the online step ($deadline s)" >&2; status=5
