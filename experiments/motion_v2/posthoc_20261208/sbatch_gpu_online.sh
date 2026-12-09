@@ -10,6 +10,11 @@
 # run of the same configuration; finished runs are kept, never overwritten).
 # Wall clock: --time 1 h and an in-process guard at 3300 s, so one submission can never use more than
 # 3600 A100 seconds.
+# Stops: Slurm (proctrack/cgroup) sends scancel/time-limit SIGTERM only to this batch shell and SIGKILLs the
+# rest of the step once the shell exits, so Python runs in the background and the shell forwards the signal
+# and waits: online_eval.py stops after the current episode and writes status_attempt_N.json, and the
+# bookkeeping below still runs.  After a hard stop (SIGKILL, node loss) RESUME=1 sets aside what the killed
+# attempt left half-written and continues (online_eval.py docstring).
 #SBATCH --job-name=mv2-posthoc-online
 #SBATCH --account=csci_ga_2271-2026fa
 #SBATCH --partition=c12m85-a100-1
@@ -76,6 +81,15 @@ mkdir "$jobtmp"
 export TMPDIR="$jobtmp" TMP="$jobtmp" TEMP="$jobtmp" XDG_CACHE_HOME="$jobtmp/cache" TORCH_HOME="$jobtmp/torch"
 export CUDA_CACHE_PATH="$jobtmp/cuda-cache" HF_HOME="$jobtmp/hf" MPLCONFIGDIR="$jobtmp/mpl" TRITON_CACHE_DIR="$jobtmp/triton"
 
+child=
+stop_signal=
+on_stop() {  # forward Slurm's stop as SIGTERM to the running Python process; after it ended this only records it
+  stop_signal=$1
+  if [[ -n "$child" ]]; then kill -TERM "$child" 2>/dev/null || true; fi
+}
+trap 'on_stop TERM' TERM
+trap 'on_stop INT' INT
+trap 'on_stop USR1' USR1
 set +e
 "$py" -I -B "$code/online_eval.py" \
   --assets "$old/results/motion_v2/v2_3_1/step2_gpu_attempt1" \
@@ -84,9 +98,18 @@ set +e
   --longgap-features "$d2/results/motion_v2/step3_4_recovery1/gpu/longgap_features" \
   --students-dir "$d2/results/motion_v2/step3_4_recovery1/gpu/students" \
   --snapshots "$snapshots" --steps "$steps" --device cuda:0 --deadline-seconds 3300 \
-  --out "$out" ${resume[@]+"${resume[@]}"}
+  --out "$out" ${resume[@]+"${resume[@]}"} &
+child=$!
+if [[ -n "$stop_signal" ]]; then kill -TERM "$child" 2>/dev/null; fi
+wait "$child"
 rc=$?
+while kill -0 "$child" 2>/dev/null; do  # wait returned early because a trapped signal arrived
+  wait "$child"
+  rc=$?
+done
+child=
 set -e
+[[ -z "$stop_signal" ]] || printf '%s\n' "$stop_signal" > "$tag-stop-signal.txt"
 printf '%s\n' "$rc" > "$tag-online-exit.txt"
 if [[ -d "$out" ]]; then
   sums="$out/SHA256SUMS_job$SLURM_JOB_ID"

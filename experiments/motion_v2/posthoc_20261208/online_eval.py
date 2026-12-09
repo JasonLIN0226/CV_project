@@ -43,6 +43,14 @@ Additions (none touches the evaluation itself)
   hard deadline.  Every finished run is written atomically, so a stopped or
   preempted job can be resumed with ``--resume`` without repeating finished
   runs (outputs are never overwritten).
+* Resume after a hard stop (SIGKILL, node loss, OOM; no status file written):
+  the attempt number is 1 + the largest number of any status/environment
+  attempt file, interrupted ``.partial`` writes included, so a killed
+  attempt's number is never reused.  A run ``.npz`` without its ``.json``
+  (killed between the two renames) is renamed to ``.npz.orphan_attempt<N>``
+  and evaluated again; an interrupted ``episodes.npz.partial`` is removed.
+  Nothing finished is deleted or overwritten; the status file lists what was
+  set aside and which earlier attempts ended without a status file.
 
 Hidden parent types are never opened here.  No confirmation/test data are
 opened or generated; only the 96 ordinary and 96 long-gap validation pairs.
@@ -55,6 +63,7 @@ import importlib.util
 import json
 import os
 import platform
+import re
 import signal
 import sys
 import time
@@ -81,9 +90,12 @@ EXPORT_INVENTORY = ("results/motion_v2/step3_4_recovery1/terminal_evidence/repo/
                     "step3_4_recovery1/gpu/artifact_sha256.json")
 
 STOP = {"signal": None}
+ATTEMPT_FILE = re.compile(r"(status|environment)_attempt_(\d+)\.json(\.partial)?")
 
 
-def _on_signal(signum, frame):  # Slurm sends SIGTERM before a time-limit kill or a reclaim
+def _on_signal(signum, frame):
+    # Slurm (proctrack/cgroup) signals only the batch shell on scancel or at the time limit; the sbatch
+    # wrappers forward that SIGTERM here and wait, so the guard stops after the current episode.
     STOP["signal"] = int(signum)
 
 
@@ -137,6 +149,45 @@ def write_npz_new(path, **arrays):
     if path.exists():
         raise FileExistsError(str(path))
     os.replace(tmp, path)
+
+
+def attempt_files(out):
+    """{attempt number: [file names]} over every status/environment attempt file, .partial leftovers included."""
+    found = {}
+    for path in Path(out).iterdir():
+        match = ATTEMPT_FILE.fullmatch(path.name)
+        if match:
+            found.setdefault(int(match.group(2)), []).append(path.name)
+    return {number: sorted(names) for number, names in sorted(found.items())}
+
+
+def recover_interrupted_writes(out, attempt):
+    """--resume only: leftovers of an earlier attempt of this folder that was hard-stopped between two writes.
+
+    * runs/<interval>/<run>.npz without <run>.json (killed after the npz rename, before the json rename): renamed
+      to <run>.npz.orphan_attempt<attempt>, so the run is evaluated again (deterministic) and written as usual.
+    * runs/<interval>/episodes.npz.partial without episodes.npz (killed while writing the episode metadata):
+      removed; the metadata is rebuilt and written by this attempt.
+    Finished files (a run with its .json, episodes.npz) are never touched.
+    """
+    moved, removed = [], []
+    root = Path(out) / "runs"
+    if not root.is_dir():
+        return moved, removed
+    for folder in sorted(p for p in root.iterdir() if p.is_dir()):
+        for npz in sorted(folder.glob("*.npz")):
+            if npz.name == "episodes.npz" or npz.with_suffix(".json").exists():
+                continue
+            target = npz.with_name(f"{npz.name}.orphan_attempt{attempt}")
+            if target.exists():
+                raise FileExistsError(str(target))
+            os.rename(npz, target)
+            moved.append(f"{folder.name}/{npz.name} -> {target.name}")
+        partial = folder / "episodes.npz.partial"
+        if partial.exists() and not (folder / "episodes.npz").exists():
+            partial.unlink()
+            removed.append(f"{folder.name}/{partial.name}")
+    return moved, removed
 
 
 def load_core():
@@ -368,19 +419,34 @@ def main(argv=None):
         if {k: v for k, v in previous.items() if k != "this_file_sha256"} != \
                 {k: v for k, v in json.loads(json.dumps(config)).items() if k != "this_file_sha256"}:
             raise ValueError("--resume requires the identical configuration")
-        attempt = 1 + max([int(p.stem.split("_")[-1]) for p in out.glob("status_attempt_*.json")] + [0])
+        # Every per-attempt file counts, .partial included: a hard-stopped attempt wrote its environment file
+        # (and possibly a .partial) but no status file, and its number must not be reused.
+        earlier = attempt_files(out)
+        attempt = 1 + max(earlier, default=0)
     else:
         if out.exists():
             raise FileExistsError("output exists; pass --resume to continue it, never overwrite")
         out.mkdir(parents=True)
         write_json_new(out / "run_config.json", config)
+        earlier = {}
         attempt = 1
     status = {"note": NOTE, "attempt": attempt, "started_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+              "slurm_job_id": os.environ.get("SLURM_JOB_ID"),
               "status": "started", "completed_runs": [], "copied_runs": [], "skipped_existing_runs": [],
               "run_seconds": {}, "smoke_test_only": smoke}
+    if args.resume:
+        status["earlier_attempt_files"] = {str(number): names for number, names in earlier.items()}
+        status["earlier_attempts_without_status_file"] = [
+            number for number, names in earlier.items() if f"status_attempt_{number}.json" not in names]
+        status["orphan_run_files_set_aside"] = []
+        status["interrupted_partial_files_removed"] = []
     try:
         interop = configure_torch(args.device)
         write_json_new(out / f"environment_attempt_{attempt}.json", dict({"note": NOTE}, **environment(args.device, interop)))
+        if args.resume:
+            moved, removed = recover_interrupted_writes(out, attempt)
+            status["orphan_run_files_set_aside"] += moved
+            status["interrupted_partial_files_removed"] += removed
         import numpy as np
         core = load_core()
         S = core.module("step34_students")
@@ -461,6 +527,7 @@ def main(argv=None):
                 continue
             for leftover in folder.glob(name + ".*.partial"):
                 leftover.unlink()  # an interrupted write of this run (own output only)
+                status.setdefault("interrupted_partial_files_removed", []).append(f"{interval}/{leftover.name}")
             if guard.remaining() < 1.5 * max(slowest[interval], 1.0):
                 status["status"] = "stopped_time_guard"
                 status["stopped_before_run"] = interval + "/" + name

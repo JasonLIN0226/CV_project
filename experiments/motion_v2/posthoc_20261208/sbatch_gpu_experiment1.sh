@@ -10,10 +10,16 @@
 #   5. online_eval.py (only if the gate passed)   4.2 first batch: steps 0,100,50,150,300,1000 x 6 labels x
 #                                          seeds 17/29/43 + one attention run, ordinary and long gap
 #   6. SHA256SUMS of both output folders
-# Wall clock: --time 1:15:00, so one submission can never use more than 4500 A100 seconds; the online step gets
-# the remaining time minus a 180 s margin through its own guard.  The clone must stay at the same commit for
+# Wall clock: --time 0:55:00, so one submission that starts can never use more than 3300 A100 seconds; the
+# online step gets the remaining time minus a 180 s margin through its own guard (expected need: ~300 s for
+# steps 1-4 and ~1600 s for step 5, from 17925's per-run times).  A node that fails to boot (ResumeTimeout,
+# seen twice on 2026-12-09) is billed ~567 s by sacct before Slurm requeues the job; those seconds are
+# counted in the budget too.  The clone must stay at the same commit for
 # the whole job (checked before every step).  If the job is stopped during step 5, continue it with
 # RESUME=1 sbatch_gpu_online.sh (finished runs are kept).
+# Stops: Slurm (proctrack/cgroup) sends scancel/time-limit SIGTERM only to this batch shell, so each step runs
+# in the background and the shell forwards the signal to it and waits (online_eval.py then stops after the
+# current episode and writes its status file); no further step is started and the bookkeeping still runs.
 #SBATCH --job-name=mv2-posthoc-exp1
 #SBATCH --account=csci_ga_2271-2026fa
 #SBATCH --partition=c12m85-a100-1
@@ -22,7 +28,7 @@
 #SBATCH --cpus-per-task=4
 #SBATCH --mem=16G
 #SBATCH --gres=gpu:a100:1
-#SBATCH --time=01:15:00
+#SBATCH --time=00:55:00
 #SBATCH --no-requeue
 #SBATCH --export=ALL
 #SBATCH --open-mode=append
@@ -33,7 +39,7 @@ set -euo pipefail
 set -o noclobber
 : "${SLURM_JOB_ID:?must run inside a Slurm allocation (sbatch), never on a login node}"
 SECONDS=0
-LIMIT=4500
+LIMIT=3300
 export TZ=UTC PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 NUMEXPR_NUM_THREADS=4
 export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 HF_HUB_DISABLE_TELEMETRY=1 CUBLAS_WORKSPACE_CONFIG=:4096:8
 
@@ -86,13 +92,34 @@ export TMPDIR="$jobtmp" TMP="$jobtmp" TEMP="$jobtmp" XDG_CACHE_HOME="$jobtmp/cac
 export CUDA_CACHE_PATH="$jobtmp/cuda-cache" HF_HOME="$jobtmp/hf" MPLCONFIGDIR="$jobtmp/mpl" TRITON_CACHE_DIR="$jobtmp/triton"
 
 status=0
+child=
+stop_signal=
+on_stop() {  # forward Slurm's stop as SIGTERM to the running step; remembered so that no further step starts
+  stop_signal=$1
+  if [[ -n "$child" ]]; then kill -TERM "$child" 2>/dev/null || true; fi
+}
+trap 'on_stop TERM' TERM
+trap 'on_stop INT' INT
+trap 'on_stop USR1' USR1
 run_step() {  # run_step NAME COMMAND...; records the exit code and elapsed seconds
   local name=$1; shift
   same_head
+  if [[ -n "$stop_signal" ]]; then  # stopped before this step: not started, job status 6
+    printf 'stopped %s\n' "$stop_signal" > "$tag-$name.exit"
+    if [[ $status -eq 0 ]]; then status=6; fi
+    return 0
+  fi
   local t0=$SECONDS
   set +e
-  ( set -o pipefail; "$@" 2>&1 | tee "$tag-$name.log" )
+  "$@" >| >(tee "$tag-$name.log") 2>&1 &  # >| : the target is a pipe; noclobber would refuse /dev/fd/N
+  child=$!
+  wait "$child"
   local rc=$?
+  while kill -0 "$child" 2>/dev/null; do  # wait returned early because a trapped signal arrived
+    wait "$child"
+    rc=$?
+  done
+  child=
   set -e
   printf '%s %s\n' "$rc" "$((SECONDS - t0))" > "$tag-$name.exit"
   if [[ $rc -ne 0 && $status -eq 0 ]]; then status=$rc; fi

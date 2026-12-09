@@ -10,6 +10,9 @@
 #   2. check_reproduction.py --device cuda (CE vs 17925 histories, step-0 weights vs exported INIT .pt)
 #   3. offline_metrics.py --device cuda (hidden parent types only as analysis masks)
 #   4. SHA256SUMS of every output file
+# Stops: Slurm (proctrack/cgroup) sends scancel/time-limit SIGTERM only to this batch shell, so each step runs in
+# the background, the shell forwards SIGTERM to it and waits, starts no further step, and still writes the
+# exit codes and SHA256SUMS.
 # Submit (from an OOD/compute-node shell, never computing on a login node):
 #   sbatch --parsable $repo/experiments/motion_v2/posthoc_20261208/sbatch_gpu_snapshots.sh
 #SBATCH --job-name=mv2-posthoc-snap
@@ -76,11 +79,32 @@ mkdir "$jobtmp"
 export TMPDIR="$jobtmp" TMP="$jobtmp" TEMP="$jobtmp" XDG_CACHE_HOME="$jobtmp/cache" TORCH_HOME="$jobtmp/torch" CUDA_CACHE_PATH="$jobtmp/cuda-cache"
 
 status=0
+child=
+stop_signal=
+on_stop() {  # Slurm signals only this batch shell: forward the stop as SIGTERM to the running step, start no new one
+  stop_signal=$1
+  if [[ -n "$child" ]]; then kill -TERM "$child" 2>/dev/null || true; fi
+}
+trap 'on_stop TERM' TERM
+trap 'on_stop INT' INT
+trap 'on_stop USR1' USR1
 run_step() {  # run_step NAME COMMAND...; records the exit code, never skips the bookkeeping below
   local name=$1; shift
+  if [[ -n "$stop_signal" ]]; then  # stopped before this step: not started, job status 6
+    printf 'stopped %s\n' "$stop_signal" > "$tag-$name.exit"
+    if [[ $status -eq 0 ]]; then status=6; fi
+    return 0
+  fi
   set +e
-  ( set -o pipefail; "$@" 2>&1 | tee "$tag-$name.log" )
+  "$@" >| >(tee "$tag-$name.log") 2>&1 &  # >| : the target is a pipe; noclobber would refuse /dev/fd/N
+  child=$!
+  wait "$child"
   local rc=$?
+  while kill -0 "$child" 2>/dev/null; do  # wait returned early because a trapped signal arrived
+    wait "$child"
+    rc=$?
+  done
+  child=
   set -e
   printf '%s\n' "$rc" > "$tag-$name.exit"
   if [[ $rc -ne 0 && $status -eq 0 ]]; then status=$rc; fi
