@@ -332,6 +332,32 @@ def original_rule(snapshots_dir, reference_dir, labels):
     return out, None
 
 
+def all_snapshot_picks(snapshots_dir, offline, label, evaluated_steps):
+    """Rules A and C over every saved snapshot step, not only the steps evaluated online (no GPU needed: own CE
+    from history.json, keep-correct rates from offline_metrics.json).  Lists the picked steps that have not been
+    evaluated online, i.e. what a further online batch would have to cover."""
+    per_seed = {}
+    for seed in SEEDS:
+        arm = f"set_{label}_seed{seed}"
+        record = {}
+        path = None if snapshots_dir is None else Path(snapshots_dir) / "arms" / arm / "history.json"
+        if path is not None and path.is_file():
+            rows = sorted((r for r in json.loads(path.read_text())["validation"] if r.get("snapshot_saved")),
+                          key=lambda r: int(r["step"]))
+            if rows:
+                record["A_step"] = first_min([(int(r["step"]), float(r["own_validation_label_cross_entropy"]))
+                                              for r in rows])
+                record["A_candidate_steps"] = [int(r["step"]) for r in rows]
+        if offline is not None and arm in offline:
+            rates = sorted((int(step), value) for step, value in offline[arm].items())
+            record["C_step"] = first_max(rates)
+            record["C_keep_correct_at_step"] = dict(rates)[record["C_step"]]
+        per_seed[str(seed)] = record
+    picked = sorted({record[k] for record in per_seed.values() for k in ("A_step", "C_step") if k in record})
+    return {"per_seed": per_seed, "picked_steps": picked, "evaluated_online_ordinary": list(evaluated_steps),
+            "picked_but_not_evaluated_online": [s for s in picked if s not in evaluated_steps]}
+
+
 def load_17925_student(reference_dir, interval_name, label, pair_ids):
     """17925's online raw losses of its exported set/<label> students (run axis = seeds 17, 29, 43), restricted to
     the pairs of this analysis (all 96 unless a smoke test); None if unavailable or the pair ids differ."""
@@ -707,9 +733,18 @@ def fmt(cell, digits=4, scale=1.0):
 
 def markdown(summary):
     lines = ["事后探索性分析，未预登记", ""]
+    if summary.get("warnings"):
+        lines += ["## warnings", ""] + [f"- {text}" for text in summary["warnings"]] + [""]
     for interval_name, block in summary["intervals"].items():
-        lines += [f"## {interval_name}", "",
-                  "| method | step | success | pos MSE h3 (x1e-3) | pos MSE h6 (x1e-3) | feat MSE h3 | feat MSE h6 |",
+        check = block.get("attention_sanity_check")
+        lines += [f"## {interval_name}", ""]
+        if check is not None:
+            versus = check.get("vs_17925_raw_losses")
+            lines += [f"attention sanity check: passed={check['passed']}, success={check['success_rate']:.4f}, "
+                      f"h3 position MSE={check['position_mse_h3_mean']:.8f}"
+                      + ("" if versus is None else f", vs 17925 raw losses: success equal={versus['success_equal']}, "
+                                                    f"max rel diff={versus['max_rel_diff']:.3g}"), ""]
+        lines += ["| method | step | success | pos MSE h3 (x1e-3) | pos MSE h6 (x1e-3) | feat MSE h3 | feat MSE h6 |",
                   "|---|---|---|---|---|---|---|"]
         for row in block["table"]:
             lines.append("| {} | {} | {} | {} | {} | {} | {} |".format(
@@ -736,6 +771,16 @@ def markdown(summary):
                 lines.append(f"| {label} | {interval_name} | {rule} | {steps} | {fmt(row['success'], 3)} | "
                              f"{fmt(row['position_mse_h3'], 2, 1e3)} | {fmt(row['position_mse_h6'], 2, 1e3)} |")
     lines.append("")
+    picks = summary.get("selection_rules_all_saved_snapshots") or {}
+    if picks:
+        lines += ["## rules A and C over all saved snapshots (no online evaluation needed to pick)", "",
+                  "| label | A step per seed (17/29/43) | C step per seed (17/29/43) | picked but not evaluated online |",
+                  "|---|---|---|---|"]
+        for label, block in picks.items():
+            a = "/".join(str(block["per_seed"][str(s)].get("A_step", "-")) for s in SEEDS)
+            c = "/".join(str(block["per_seed"][str(s)].get("C_step", "-")) for s in SEEDS)
+            lines.append(f"| {label} | {a} | {c} | {block['picked_but_not_evaluated_online']} |")
+        lines.append("")
     return "\n".join(lines) + "\n"
 
 
@@ -762,12 +807,31 @@ def main(argv=None):
     if "ordinary" in episodes and "long_gap" in episodes:
         overlap = len({str(p) for p in episodes["ordinary"]["pair_ids"]} & {str(p) for p in episodes["long_gap"]["pair_ids"]})
     online_configs = []
+    warnings = [f"selection rule {rule} written as missing_input" for rule, reasons in problems.items() if reasons]
     for root in args.online:
         config_path = Path(root) / "run_config.json"
         config = json.loads(config_path.read_text()) if config_path.is_file() else None
+        planned = list(config.get("runs", [])) if config else []
+        finished = sorted(f"{interval}/{p.stem}" for interval in INTERVALS
+                          for p in (Path(root) / "runs" / interval).glob("*.json")) \
+            if (Path(root) / "runs").is_dir() else []
+        attempts = sorted(Path(root).glob("status_attempt_*.json"),
+                          key=lambda p: int(p.stem.rsplit("_", 1)[-1]))
+        latest = json.loads(attempts[-1].read_text()) if attempts else None
+        sanity = {}
+        for path in attempts:  # the latest attempt that checked an interval wins
+            sanity.update(json.loads(path.read_text()).get("attention_sanity", {}))
+        missing = sorted(set(planned) - set(finished))
         online_configs.append({"folder": str(root), "run_config_sha256": sha256_file(config_path) if config else None,
                                "snapshots": config.get("snapshots") if config else None,
-                               "smoke_test_only": config.get("smoke_test_only") if config else None})
+                               "smoke_test_only": config.get("smoke_test_only") if config else None,
+                               "planned_runs": len(planned), "finished_runs": len(finished),
+                               "missing_runs": missing, "attempts": len(attempts),
+                               "latest_attempt_status": None if latest is None else latest.get("status"),
+                               "online_eval_attention_sanity": sanity or None})
+        if missing:
+            warnings.append(f"{root}: {len(missing)} planned run(s) not finished, e.g. {missing[0]} "
+                            f"(latest attempt status {None if latest is None else latest.get('status')})")
     args.out.mkdir(parents=True, exist_ok=False)
 
     full = {i: (next(iter(r.values()))["arrays"]["success"].shape[0] == metrics.PAIRS) for i, r in runs.items()}
@@ -825,6 +889,41 @@ def main(argv=None):
                 block["table"].append(table_row(metrics, f"student/set/{label}", pv[key], indices, {"step": step}))
                 block["per_seed"][key] = per_seed(runs_i, label, step)
                 block["trajectory"][key] = trajectory_summary(arrays, meta, [a["success"] for a in arrays])
+        # label x step with some seeds missing: left out of every table and rule above, so listed here
+        present = {}
+        for run in runs_i.values():
+            info = run["info"]
+            if info.get("kind") == "snapshot":
+                present.setdefault((info["label"], int(info["step"])), set()).add(int(info["seed"]))
+        block["dropped_label_steps_missing_seeds"] = [
+            {"label": label, "step": step, "seeds_present": sorted(seeds), "seeds_missing": sorted(set(SEEDS) - seeds)}
+            for (label, step), seeds in sorted(present.items()) if seeds != set(SEEDS)]
+        if block["dropped_label_steps_missing_seeds"]:
+            first = block["dropped_label_steps_missing_seeds"][0]
+            warnings.append(f"{interval_name}: {len(block['dropped_label_steps_missing_seeds'])} label x step left out "
+                            f"because seeds are missing, e.g. {first['label']}@{first['step']} {first['seeds_missing']}")
+        # attention sanity check (task doc 4.2.2): ordinary success 100%, h3 position MSE 0.00914680
+        if "baseline_attention" in runs_i:
+            a = runs_i["baseline_attention"]["arrays"]
+            check = {"success_rate": float(np.asarray(a["success"]).mean()),
+                     "position_mse_h3_mean": float(np.asarray(a["position"], np.float64)[..., 0].mean())}
+            row = ((summary["consistency_with_17925"] or {}).get(interval_name) or {}).get("baseline_attention")
+            if row is not None:
+                check["vs_17925_raw_losses"] = {
+                    "success_equal": row["success_equal"], "feature_bitwise_equal": row["feature"]["bitwise_equal"],
+                    "position_bitwise_equal": row["position"]["bitwise_equal"],
+                    "max_rel_diff": max(row["feature"]["max_rel_diff"], row["position"]["max_rel_diff"])}
+            else:
+                warnings.append(f"{interval_name}: attention not compared with 17925 raw losses (no --reference-17925)")
+            if interval_name == "ordinary" and block["pairs"] == metrics.PAIRS:
+                check["task_doc_expectation"] = {"success_rate": 1.0, "position_mse_h3": 0.00914680}
+                check["matches_task_doc"] = (check["success_rate"] == 1.0
+                                             and round(check["position_mse_h3_mean"], 8) == 0.00914680)
+            check["passed"] = bool(check.get("matches_task_doc", True) and (
+                row is None or (row["success_equal"] and check["vs_17925_raw_losses"]["max_rel_diff"] <= 1e-3)))
+            block["attention_sanity_check"] = check
+            if not check["passed"]:
+                warnings.append(f"{interval_name}: attention sanity check failed: {check}")
         for key in pv:
             if not key.startswith("student/"):
                 continue
@@ -845,14 +944,41 @@ def main(argv=None):
     inconsistent = [f"{i}/{method}" for i, block in summary["intervals"].items()
                     for method, t in block["trajectory"].items() if any(t["consistency"].values())]
     if inconsistent:  # online_eval.py traces always give 0 here
-        print(f"WARNING: trajectory consistency counters are nonzero for {len(inconsistent)} method(s), "
-              f"e.g. {inconsistent[0]}", file=sys.stderr)
+        warnings.append(f"trajectory consistency counters are nonzero for {len(inconsistent)} method(s), "
+                        f"e.g. {inconsistent[0]}")
     summary["selection_rules"] = {label: selection_rules(metrics, runs, label, ce, offline, problems,
                                                          indices_by_interval, overlap, original, original_problem,
                                                          args.reference_17925)
                                   for label in labels}
+    summary["selection_rules_all_saved_snapshots"] = {
+        label: all_snapshot_picks(args.snapshots, offline, label, available_steps(runs.get("ordinary", {}), label))
+        for label in labels}
+    if indices_by_interval.get("ordinary") is not None or indices_by_interval.get("long_gap") is not None:
+        idx = metrics._indices(901)
+        summary["bootstrap_indices_sha256"] = metrics._sha_array(idx)
+        if args.reference_17925 is not None:
+            ref = json.loads((Path(args.reference_17925) / "online" / "ordinary" / "summary.json").read_text())
+            summary["bootstrap_indices_equal_17925"] = summary["bootstrap_indices_sha256"] == ref["bootstrap"]["indices_sha256"]
+            if not summary["bootstrap_indices_equal_17925"]:
+                warnings.append("bootstrap indices differ from 17925's")
+    summary["warnings"] = warnings
+    for text in warnings:
+        print("WARNING: " + text, file=sys.stderr)
     write_json_new(args.out / "online_summary.json", summary)
     (args.out / "online_tables.md").open("x", encoding="utf-8").write(markdown(summary))
+    files = {name: sha256_file(args.out / name) for name in ("online_summary.json", "online_tables.md")}
+    write_json_new(args.out / "status.json", {
+        "note": NOTE, "status": "completed" if not warnings else "completed_with_warnings", "warnings": warnings,
+        "files_sha256": files, "online_folders": online_configs,
+        "bootstrap_indices_sha256": summary.get("bootstrap_indices_sha256"),
+        "attention_sanity_passed": {i: b.get("attention_sanity_check", {}).get("passed")
+                                    for i, b in summary["intervals"].items()},
+        "test_or_confirmation_data_opened": False,
+        "hidden_parent_types_use": "analysis only: offline metrics and the privileged rule C contrast; never a model "
+                                   "input, never used by rules A, A_original or B"})
+    with (args.out / "SHA256SUMS").open("x", encoding="utf-8") as handle:
+        for name in ("online_summary.json", "online_tables.md", "status.json"):
+            handle.write(f"{sha256_file(args.out / name)}  {name}\n")
     print(json.dumps({"intervals": {i: len(b["table"]) for i, b in summary["intervals"].items()},
                       "consistency": {i: {n: (r["feature"]["bitwise_equal"], r["position"]["bitwise_equal"],
                                               r["success_equal"], r["position"]["max_rel_diff"])
