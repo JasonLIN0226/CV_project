@@ -5,7 +5,7 @@ studies that decision on controlled tasks: every method sees the same **four rec
 may keep **two memory items** (R = 4, B = 2), on top of a frozen I-JEPA ViT-H/14 encoder and a
 frozen future predictor. Methods differ only in what fills the two memory slots.
 
-This branch compares [final-only and per-step feedback on PushT](runs/pusht_exact_dp_all_clocks/protocol.md).
+This branch compares [final-only and per-step feedback on PushT](runs/pusht_exact_dp_all_clocks/README.md).
 Both selectors train by differentiating the exact expected prediction error over every reachable memory.
 
 This file is the single guide: [results](#current-results) · [layout](#repository-layout) ·
