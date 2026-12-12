@@ -34,6 +34,8 @@ fi
 export BM_ACCOUNT="${BM_ACCOUNT:-}"
 export BM_SCRATCH="${BM_SCRATCH:-/scratch/$USER/cv_project_runs}"
 export BM_REPO="${BM_REPO:-$(dirname "$_bm_torch")}"
+export BM_MOTION_SOURCE="${BM_MOTION_SOURCE:-/scratch/xy3257/motion-v2-frozen-assets-v1}"
+export BM_MOTION_ROOT="${BM_MOTION_ROOT:-$BM_SCRATCH/motion_v2_frozen}"
 export BM_HF_HOME="${BM_HF_HOME:-/scratch/$USER/hf_cache}"
 export BM_CONDA_SH="${BM_CONDA_SH:-/scratch/$USER/miniconda3/etc/profile.d/conda.sh}"
 export BM_CONDA_ENV="${BM_CONDA_ENV:-/scratch/$USER/miniconda3/envs/cvmem}"

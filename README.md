@@ -5,31 +5,35 @@ studies that decision on controlled tasks: every method sees the same **four rec
 may keep **two memory items** (R = 4, B = 2), on top of a frozen I-JEPA ViT-H/14 encoder and a
 frozen future predictor. Methods differ only in what fills the two memory slots.
 
+This branch compares [final-only and per-step feedback on PushT](runs/pusht_exact_dp_all_clocks/protocol.md).
+Both selectors train by differentiating the exact expected prediction error over every reachable memory.
+
 This file is the single guide: [results](#current-results) · [layout](#repository-layout) ·
 [1. environment](#1-set-up-the-environment) · [2. models](#2-get-the-models-download-or-train) ·
 [3. evaluation](#3-evaluate-reproduce-the-panel) · [checks](#checks) · [next steps](#next-steps).
 
 ## Current results
 
-The results panel is `reports/memory_results_20261111/memory-panel-baselines.html` (open it in a
-browser). Its numbers are frozen in `configs/reference_values.json`; section 3 recreates them.
+The [current results panel](runs/pusht_baselines_20261204/panel.html) includes the December Motion v2 and PushT comparisons. Section 3 recreates the [November reference panel](reports/memory_results_20261111/memory-panel-baselines.html) from the values in `configs/reference_values.json`.
+
+The household study tests what a robot should remember on a walkthrough before it knows which objects will move. Its first comparisons measure what simple memory rules can already preserve. [Room rearrangement study](runs/room_rearrangement_20261211/README.md)
 
 | Environment | Metric | No memory | Oracle | Strongest baseline | Ours (deletion-cost scorer) |
 |---|---|---:|---:|---:|---:|
 | **Gate**: an arrow panel shows a direction once, early; later the ball takes the upper or lower route | route accuracy, validation, higher is better | 50.00 | 95.57 | 90.28 (PaFu-KV) | **94.53** |
 | **Synergy**: three cue cards arrive, one must be deleted; two cards decide the future together | prediction regret, locked confirmation, 2,304 S records, lower is better | 0.0476 (FIFO) | 0.0000 | −0.0046 (Compress to Remember) | **0.0036** |
 | **Motion v2**: a ball is kicked into a new lane, then hidden | position MSE at +3, validation, lower is better | 0.0231 | 0.0061 | 0.0091 (attention) | 0.0214 |
-| **PushT** (v5c): the hidden centre of gravity is drawn on the block early, among distractor dots; a later push turns the block by class | latent prediction error at +12, validation, lower is better | 0.743 | 0.474 | 0.618 (visual diversity) | **0.473** |
+| **PushT** (v5c): the hidden centre of gravity is drawn on the block early, among distractor dots; a later push turns the block by class | latent prediction error at +12, validation, lower is better | 0.743 | 0.474 (marker frames) | **0.459** (PaFu-KV, auxiliary teacher) | 0.473 |
 
 What to keep in mind when reading the table:
 
 - **Gate** is scored on the validation set (192 episodes, three predictor seeds, two horizons); there is no independent test set. The oracle knows where the cue is. Compress to Remember as published reads the whole history and reaches 95.31. Restricted to two slots, its training sometimes collapses to near chance (50–58), so a three-seed value is a draw: 79.51 in the release (50.5 / 93.8 / 94.3), 95.31 replayed on NYU Burst CPU (95.83 / 94.27 / 95.83), 55.2 and 52.9 on the two Torch GPU seeds tried. Over 10 training seeds on each predictor (30 runs per method, Torch CPU, 8 threads, `runs/gate_seed_sweep_20261124/aggregate/seed_sweep.md`), its three-seed value ranges from 69.01 to 95.14 and ours from 93.92 to 95.49; it is higher on 1 of the 10 training seeds. It collapsed in 5 of 30 runs and averaged 93.60 over the 25 that trained, 87.33 over all (PaFu-KV, one training seed per predictor, is 90.28); ours never collapsed and averaged **94.92**, higher in 24 of the 30 runs with the same predictor and seed number. With 8 threads pinned it still collapses, so the thread count is not the cause; the release's seed-17 collapse did not recur on Torch with 1 or 8 threads (90.89, 95.57). Torch GPU's 2 of 2 is unlikely at one in six but rests on two runs.
 - **Synergy**: regret is error above the best single deletion, not MSE. Compress to Remember blends the three cards into two learned items instead of deleting one and scores below its own teacher; the cause is untested. The next baselines are the distilled-sensitivity scorer (0.0046) and full-set sensitivity (0.0077).
-- **Motion v2**: our scorer never improved on its initial weights during training, so 0.0214 is an untrained network. The three literature baselines were not run on Motion v2. The online validation now replays on the frozen assets (28 of 28 methods identical on both intervals, `runs/motion_v2_frozen_replay_20261124/README.md`).
-- **PushT** (v5c; 96 validation episodes, three predictor seeds; `runs/pusht_cog_20261124/README.md`): error is the mean squared error over 5,120 standardized I-JEPA features at query + 12; the oracle keeps the marker frames (privileged). Our scorer keeps a marker frame in 287 of 288 episode runs (96 episodes × 3 seeds; one miss in seed 43) and matches the oracle, because one marker frame carries almost all the value: with only one marker frame in memory the error is within ±0.02 of the oracle's two; visual diversity keeps one in 44% (without distractors, on v5b, it kept 99% and tied ours at 0.498 vs 0.501); FIFO, temporal buckets and random deletion stay at no memory. Sibling identification (is the prediction closest to its own sibling's future; chance 0.33): ours 0.87, oracle 0.86, visual diversity 0.57. The literature baselines were not run on PushT.
+- **Motion v2.** The registered scorer selected its initial weights on validation (0.0214). The online replay reproduced all 28 methods on both intervals. On the same frozen predictors, write-once PaFu-KV scores 0.00937 and WEAVER-style sparse memory scores 0.02118 at ordinary +3. On decisions where a deletion could lose the minimum-error pair, the registered teacher preserved it 75.0% of the time. [Motion literature results](runs/motion_v2_baselines_20261204/README.md) · [Frozen replay](runs/motion_v2_frozen_replay_20261124/README.md) · [Predictor and teacher diagnosis](runs/motion_v2_teacher_20261204/README.md)
+- **PushT.** The write-once PaFu-KV student and our scorer each kept a marker in 287 of 288 v5c episode runs. Their mean +12 MSEs were 0.4587 and 0.4734. The paired difference was −0.0147, with a pointwise 95% scene-family bootstrap interval of [−0.0298, +0.0003] across 32 validation families at the three fixed seeds. The same families were used to rank the baselines. The fixed marker pair scored 0.4736, while the best pair chosen with the realized target scored 0.3537. Visual diversity retained a marker in 44% of v5c runs and 99% of v5b runs without distractors. [December baseline report](runs/pusht_baselines_20261204/README.md) · [Original marker and sibling controls](runs/pusht_cog_20261124/README.md)
 
-Every row of the panel (16 methods on Gate, 16 on Synergy, 14 on Motion v2), its dataset, split,
-seeds, checkpoints, tasks and status is listed in `configs/reproduction.yaml`.
+The reproduction manifest lists the November panel methods (16 on Gate, 16 on Synergy and 14 on Motion v2)
+and the December PushT and Motion v2 baselines, including datasets, seeds, checkpoints and resource requirements. [Manifest](configs/reproduction.yaml)
 
 Plain-language progress notes from team members, including work not yet merged here: `progress/`.
 
@@ -138,8 +142,8 @@ training from checkpoints.
 |---|---|---|
 | Gate | `gate.assets`: the team bundle (three predictors, the scorers for seeds 17/29/43, dataset, features), checksum-verified | `gate.retrain_scorer`: our scorer on the released predictors. `gate.retrain`: everything from scratch (dataset, I-JEPA features, three predictors, scorer, PaFu-KV) |
 | Synergy | `synergy.assets.release`: readers, basis, encoded confirmation set, released students | `synergy.assets.trainvaldev` then `synergy.retrain`: re-encoded train/validation features, teacher labels, all student arms. `synergy.retrain_readers`: the two readers |
-| Motion v2 | not released; the frozen readers, features and dataset are on a teammate's Burst scratch, checksum-verified by `configs/motion_v2/frozen.yaml` | `motion_v2.retrain.students`: the 54 students from the tracked teacher labels. Reader training is not runnable yet (see next steps) |
-| PushT | the team bundle [`cv-project-team5guys/pusht-hidden-cog-v1`](https://huggingface.co/datasets/cv-project-team5guys/pusht-hidden-cog-v1) (private Hugging Face dataset; download with `hf download cv-project-team5guys/pusht-hidden-cog-v1 --repo-type dataset --local-dir <dir>`): train/validation corpora and I-JEPA features of v5c, v5b, v5b_t128, v5 and v4, the v5c and v5b predictors and scorers (seeds 17/29/43), and the results; `SHA256SUMS` checks every file. Its README says which data each checkpoint was trained on | `pusht.prepare_data` (v5, v4, v5b, v5c), then for v5b/v5c `pusht.encode` (GPU), `pusht.train_predictor`, `pusht.retention` |
+| Motion v2 | the shared Torch archive `/scratch/xy3257/motion-v2-frozen-assets-v1/` contains the original three readers, features, decoder and both datasets. `motion_v2.literature.assets` verifies and stages them under `BM_MOTION_ROOT` | `motion_v2.retrain.students`: the 54 students from the tracked teacher labels. Reader training is not runnable yet (see next steps) |
+| PushT | the team bundle [`cv-project-team5guys/pusht-hidden-cog-v1`](https://huggingface.co/datasets/cv-project-team5guys/pusht-hidden-cog-v1) (private Hugging Face dataset; download with `hf download cv-project-team5guys/pusht-hidden-cog-v1 --repo-type dataset --local-dir <dir>`): train/validation corpora and I-JEPA features of v5c, v5b, v5b_t128, v5 and v4, the v5c and v5b predictors and scorers (seeds 17/29/43), and the results; `SHA256SUMS` checks every file. Its README says which data each checkpoint was trained on | `pusht.prepare_data` (v5, v4, v5b, v5c), then for v5b/v5c `pusht.encode` (GPU), `pusht.train_predictor`, `pusht.retention`, `pusht.encode_dinov2` and `pusht.baselines.*` |
 
 The released Gate predictors and Synergy features and readers were produced on a GPU, and a CPU
 gives slightly different features. The tasks above run on CPU. Each has a GPU twin that repeats it
@@ -196,7 +200,7 @@ deterministic replay, `tie_sensitive` where exactly tied candidates are broken b
 | Gate | every bar of the panel, from the team bundle | scorer on the released predictors; the full chain from scratch |
 | Synergy | every bar of the panel, from the public releases, for both readers and R/D/S | teacher labels and every student arm on the released readers; the two readers on re-encoded features |
 | Motion v2 | the published tables, recomputed from the tracked loss arrays; with the frozen assets, `scripts/evaluate/motion_v2_online.py` re-scores every policy online (one GPU) | the 54 students from tracked labels |
-| PushT | nothing to replay | the full chain: corpora, encoding and probes, predictor, retention (recorded in `runs/pusht_cog_20261124/`) |
+| PushT | `pusht.baselines.controls` replays all eight original retention policies from the released weights | `pusht.baselines.*` evaluates controls and fits the literature baselines on the frozen predictors. [Per-method results](runs/pusht_baselines_20261204/README.md) |
 
 The latest run is `runs/repro_20261111/`; its tables and panel are in `runs/repro_20261111/aggregate/`,
 and `panel_check.json` there counts the bars that match the frozen values: 43 of 46 identical; 2 within
@@ -226,18 +230,15 @@ BM_SYN=<Synergy assets> BM_SYN_STUDENTS=<released students> python -m pytest -q 
 
 ## Next steps
 
-1. **Motion v2 literature baselines.** The online validation replays on the frozen assets:
-   `scripts/evaluate/motion_v2_online.py` with `configs/motion_v2/frozen.yaml` and `BM_MOTION_ROOT`
-   set to the original deployment folders (a teammate's Burst scratch). Write Motion v2 versions of
-   PaFu-KV, Compress to Remember and FrameMorrow (none exist yet) and run them there. Retraining
-   the readers still needs the original run scripts in
-   `src/bounded_memory/environments/motion_v2/pipeline/` re-registered.
-2. **Motion v2, our method.** The deletion-cost students kept their initial weights. Find out why
-   the teacher labels are not learnable before comparing against baselines.
-3. **PushT.** v5c runs the full ladder except the literature baselines (`runs/pusht_cog_20261124/`).
-   Next: PaFu-KV, Compress to Remember and FrameMorrow on v5c; the natural variant v4 (the cue is a push
-   and the block's response, read against the present) with the same predictor and scorer; then planning
-   with the learned predictor.
+1. **Motion v2 reproduction.** The `motion_v2.literature` tasks run WEAVER-style sparse memory, PaFu-KV,
+   Compress to Remember and FrameMorrow using the original three readers on Torch. Reader retraining still
+   requires registering the original scripts under `src/bounded_memory/environments/motion_v2/pipeline/`.
+   [Both intervals and horizons](runs/motion_v2_baselines_20261204/README.md)
+2. **Motion v2, our method.** Check whether the optimal-continuation teacher on fresh development
+   scenes gives consistent deletion rankings across readers and across futures compatible with the
+   observed frames. [Predictor and teacher diagnosis](runs/motion_v2_teacher_20261204/README.md)
+3. **PushT.** The natural variant v4 uses a push and the block's response as its cue. The remaining experiments
+   are prediction with this cue and closed-loop planning. [Marker baseline report](runs/pusht_baselines_20261204/README.md)
 4. **Gate.** The comparison is on validation data; an independent test set has not been
    generated. The seed sweep ran on CPU only: two-slot Compress to Remember collapsed on 2 of 2
    Torch GPU runs, against 5 of 30 on CPU.

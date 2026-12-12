@@ -40,6 +40,30 @@ private Hugging Face bundle [`cv-project-team5guys/pusht-hidden-cog-v1`](https:/
 each checkpoint was trained on). They also regenerate with the tasks `pusht.prepare_data`, `pusht.encode`,
 `pusht.train_predictor`, `pusht.retention` in `configs/reproduction.yaml`.
 
+The [December baseline report](../pusht_baselines_20261204/README.md) extends this table to PaFu-KV,
+Compress to Remember, FrameMorrow, prediction surprise and keep-first. It uses the same three frozen
+predictors and validation families for each dataset version.
+
+<!-- pusht-literature:begin -->
+
+Three-seed validation MSE at query +12, lower is better.
+
+| Method | v5c with distractors | v5b without distractors |
+|---|---:|---:|
+| Deletion-cost scorer | 0.4734 | 0.5011 |
+| L2M-style output imitation, matched selector | 0.4618 | 0.4910 |
+| WEAVER-style sparse memory, stride 5 | 0.7432 | 0.8105 |
+| PaFu-KV, write-once | 0.4587 | 0.5034 |
+| PaFu-KV, project rescoring variant | 0.4719 | 0.5010 |
+| Compress to Remember, recurrent two slots | 0.7443 | 0.8118 |
+| FrameMorrow, I-JEPA, two slots | 0.7435 | 0.8103 |
+| FrameMorrow, DINOv2, two slots | 0.7441 | 0.8103 |
+| Compress to Remember, full history | 0.7443 | 0.8105 |
+| FrameMorrow, I-JEPA, full history | 0.7436 | 0.8105 |
+| FrameMorrow, DINOv2, full history | 0.7413 | 0.8104 |
+
+<!-- pusht-literature:end -->
+
 ## Predictor
 
 `src/bounded_memory/environments/pusht/train_pusht_cog_predictor.py`: predicts standardized I-JEPA latents at
@@ -132,6 +156,6 @@ different pair than first + last.
 The teacher uses the frozen predictor and the true future latents at training time (run-time inputs are past
 frames and actions only). v5c's cue fits in a single frame, whereas v4's is relational (a push and its
 response, read against the present), which tests set conditioning and DAgger harder. All numbers are on 96
-validation episodes; the test split is untouched. The literature baselines (PaFu-KV, Compress to Remember,
-FrameMorrow) have not been run on PushT. Next: v4 with the same pipeline, then planning with the learned
+validation episodes; the test split is untouched. The December baseline report above covers the
+literature methods. Next: v4 with the same pipeline, then planning with the learned
 predictor.

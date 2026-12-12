@@ -29,10 +29,12 @@ the frozen predictor; error at +6/+12, sibling identification and marker hit rat
 from __future__ import annotations
 
 import argparse
+import hashlib
 from datetime import datetime, timezone
 import importlib.util
 import json
 import math
+import os
 from pathlib import Path
 import sys
 import time
@@ -111,14 +113,33 @@ def rollout(e, p, policy, rng, update, scorer=None, record=None):
 
 
 @torch.inference_mode()
-def teacher_energy(model, batcher, bases, e, states):
-    """[n_states, 3] errors at the query targets after deleting each candidate."""
+def teacher_energy(model, batcher, bases, e, states, full_target=None):
+    """[n_states, 3] forecast MSE against the observed future or the clean full-history forecast."""
     items = [(e, [t for t in cand if t != drop]) for _, cand in states for drop in cand]
     out = []
     for start in range(0, len(items), 4096):
         pred, target = P.predict(model, batcher, items[start:start + 4096], bases)
-        out.append(((pred - target) ** 2).mean((1, 2)))
+        reference = target if full_target is None else full_target
+        out.append(((pred - reference) ** 2).mean((1, 2)))
     return np.concatenate(out).reshape(len(states), 3)
+
+
+@torch.inference_mode()
+def full_history_forecasts(model, batcher, bases, episodes):
+    """Identical full-history input and feature basis to the published PushT teacher reference."""
+    from bounded_memory.environments.pusht.compression_baselines import _ProjectedEpisodes
+
+    packed = _ProjectedEpisodes(episodes, batcher, "cpu")
+    targets = {}
+    for at in range(0, len(episodes), 64):
+        rows = episodes[at:at + 64]
+        indices = np.arange(at, at + len(rows))
+        clocks = packed.queries[indices]
+        coefficients = packed.inputs(indices, clocks).full_teacher(model)
+        current = torch.from_numpy(np.stack([batcher.std[e["id"]][q] for e, q in zip(rows, clocks)]))
+        forecasts = P.decode(coefficients, current, bases).numpy()
+        targets.update((e["id"], pred) for e, pred in zip(rows, forecasts))
+    return targets
 
 
 def soft_target(energy):
@@ -141,14 +162,15 @@ def collect_states(eps, batcher, policy, rng, update, per_episode, scorer=None, 
     return out
 
 
-def label(states, eps, model, batcher, bases):
+def label(states, eps, model, batcher, bases, full_targets=None):
     by_ep = {}
     for i, clock, cand in states:
         by_ep.setdefault(i, []).append((clock, cand))
     x, y = [], []
     for i, rows in by_ep.items():
         e = eps[i]
-        energy = teacher_energy(model, batcher, bases, e, rows)
+        target = None if full_targets is None else full_targets[e["id"]]
+        energy = teacher_energy(model, batcher, bases, e, rows, target)
         y.append(soft_target(energy))
         p = batcher.p[e["id"]]
         x += [state_features(p, e["actions"], c, cand) for c, cand in rows]
@@ -171,7 +193,7 @@ def fit_scorer(x, y, seed, epochs=30, batch=1024, lr=1e-3):
 
 
 @torch.inference_mode()
-def evaluate(policies, val_eps, model, batcher, bases, update, seed, scorer):
+def evaluate(policies, val_eps, model, batcher, bases, update, seed, scorer, *, episode_results=None):
     by_id = {e["id"]: e for e in val_eps}
     fam = {}
     for e in val_eps:
@@ -187,6 +209,9 @@ def evaluate(policies, val_eps, model, batcher, bases, update, seed, scorer):
         pred, target = P.predict(model, batcher, items, bases)
         res = {i: (pred[k], target[k]) for k, i in enumerate(mem)}
         row = {"marker_hit": float(np.mean([any(t in by_id[i]["marker"] for t in m) for i, m in mem.items()]))}
+        if episode_results is not None:
+            episode_results[name] = {"id": list(mem), "family_id": [by_id[i]["family_id"] for i in mem],
+                                     "kept": [[int(t) for t in m] for m in mem.values()]}
         for hi, h in enumerate(P.HORIZONS):
             mse = {i: float(((v[0][hi] - v[1][hi]) ** 2).mean()) for i, v in res.items()}
             ident = {}
@@ -198,6 +223,9 @@ def evaluate(policies, val_eps, model, batcher, bases, update, seed, scorer):
                             "sibling_id": float(np.mean(list(ident.values()))),
                             "per_class_sibling_id": {c: float(np.mean([ident[i] for i in ident if by_id[i]["cog"] == c]))
                                                      for c in sorted({e["cog"] for e in val_eps})}}
+            if episode_results is not None:
+                episode_results[name][f"h{h}_mse"] = [mse[i] for i in mem]
+                episode_results[name][f"h{h}_sibling_correct"] = [bool(ident[i]) for i in mem]
         out[name] = row
     return out
 
@@ -213,9 +241,13 @@ def main():
     parser.add_argument("--dagger-rounds", type=int, default=2)
     parser.add_argument("--max-train-episodes", type=int, default=0, help="0 = all (for smoke tests)")
     parser.add_argument("--threads", type=int, default=8)
+    parser.add_argument("--supervision", choices=("real", "full_history"), default="real")
+    parser.add_argument("--episode-results", type=Path, help="save validation records for paired comparisons (one seed)")
     parser.add_argument("--checkpoint-dir", type=Path,
                         help="where to keep per-round states and scorers (default: <predictors>/../<output stem>_ckpt)")
     args = parser.parse_args()
+    if args.episode_results and len(args.seeds) != 1:
+        parser.error("--episode-results takes a single seed per run")
     torch.set_num_threads(args.threads)
     update = load_online_rules()
     eps = P.load(args.data, args.features)
@@ -229,12 +261,19 @@ def main():
     #   <output>                                  rewritten after every seed ("complete": false until the end)
     # Kept under build/ (next to the predictor checkpoints), never in the repo: states are ~GB per seed.
     ckpt = args.checkpoint_dir or args.predictors.parent / f"{args.output.stem}_ckpt"
+    if args.supervision == "full_history":
+        ckpt = ckpt / "full_history"
     ckpt.mkdir(parents=True, exist_ok=True)
     results, log = {}, {}
     if args.output.exists():
         previous = json.loads(args.output.read_text())
+        if previous.get("supervision", "real") != args.supervision:
+            raise ValueError("output was produced with a different supervision target")
         results = {s: v for s, v in previous.get("per_seed", {}).items() if int(s) in args.seeds}
         log = {s: v for s, v in previous.get("training_log", {}).items() if s in results}
+        if args.episode_results and results and not args.episode_results.exists():
+            results.clear()
+            log.clear()
 
     def write_output(complete):
         done = [s for s in args.seeds if str(s) in results]
@@ -250,7 +289,8 @@ def main():
             "predictors": str(args.predictors), "seeds": args.seeds,
             "counts": {"train_episodes": len(train_eps), "validation_episodes": len(val_eps)},
             "behaviours": BEHAVIOURS, "states_per_episode": args.states_per_episode, "dagger_rounds": args.dagger_rounds,
-            "teacher": "target-time deletion cost: frozen predictor error at query+6/+12 with the two kept frames",
+            "supervision": args.supervision,
+            "teacher": f"frozen two-frame predictor at query+6/+12 against {args.supervision}",
             "notes": {"marker": "privileged reference (marker indices from evaluation_only)",
                       "prediction_surprise": "not included (needs a running forecast stream)",
                       "resume": "a resumed seed reuses saved rounds; its later sampling differs from an uninterrupted run"},
@@ -270,6 +310,8 @@ def main():
         model.eval()
         bases = ck["bases"]
         batcher = P.Batcher(train_eps + val_eps, bases)
+        full_targets = (full_history_forecasts(model, batcher, bases, train_eps)
+                        if args.supervision == "full_history" else None)
         rng = np.random.default_rng(seed)
         rounds = []
         x = y = scorer = None
@@ -293,10 +335,10 @@ def main():
                 states = []
                 for policy in BEHAVIOURS:
                     states += collect_states(train_eps, batcher, policy, rng, update, args.states_per_episode)
-                x, y = label(states, train_eps, model, batcher, bases)
+                x, y = label(states, train_eps, model, batcher, bases, full_targets)
             else:
                 new = collect_states(train_eps, batcher, "deletion_cost", rng, update, args.states_per_episode, scorer)
-                xn, yn = label(new, train_eps, model, batcher, bases)
+                xn, yn = label(new, train_eps, model, batcher, bases, full_targets)
                 x, y = np.concatenate([x, xn]), np.concatenate([y, yn])
             scorer = fit_scorer(x, y, seed)
             # Write the new round fully before removing the previous one; float16 halves the disk use.
@@ -309,7 +351,28 @@ def main():
                     p.unlink(missing_ok=True)
             rounds.append({"round": r, "states": len(x), "seconds": time.perf_counter() - t0})
             print(f"seed {seed} round {r}: {len(x)} states, {time.perf_counter() - t0:.0f}s", flush=True)
-        results[str(seed)] = evaluate(EVAL_POLICIES, val_eps, model, batcher, bases, update, seed, scorer)
+        details = {} if args.episode_results else None
+        results[str(seed)] = evaluate(EVAL_POLICIES, val_eps, model, batcher, bases, update, seed, scorer,
+                                      episode_results=details)
+        if args.episode_results:
+            full = full_history_forecasts(model, batcher, bases, val_eps)
+            mse = [np.square(full[e["id"]] - batcher.std[e["id"]][e["query_frame"] + np.array(P.HORIZONS)]).mean(-1)
+                   for e in val_eps]
+            details["full_history"] = {"id": [e["id"] for e in val_eps],
+                                       "family_id": [e["family_id"] for e in val_eps],
+                                       **{f"h{h}_mse": np.asarray(mse)[:, i].tolist() for i, h in enumerate(P.HORIZONS)}}
+            details["marker_frames"] = {e["id"]: [int(t) for t in e["marker"]] for e in val_eps}
+            details["predictor_sha256"] = hashlib.sha256((args.predictors / f"seed_{seed}.pt").read_bytes()).hexdigest()
+            details["supervision"] = args.supervision
+            details["execution"] = {"slurm_job": os.environ.get("SLURM_JOB_ID"),
+                                    "slurm_array": os.environ.get("SLURM_ARRAY_JOB_ID"),
+                                    "slurm_array_task": os.environ.get("SLURM_ARRAY_TASK_ID"),
+                                    "cluster": os.environ.get("SLURM_CLUSTER_NAME"), "device": "cpu",
+                                    "torch": str(torch.__version__), "numpy": np.__version__, "python": sys.version.split()[0]}
+            args.episode_results.parent.mkdir(parents=True, exist_ok=True)
+            tmp = args.episode_results.with_suffix(".tmp")
+            tmp.write_text(json.dumps(details, default=lambda value: value.item()))
+            tmp.replace(args.episode_results)
         log[str(seed)] = rounds
         write_output(complete=False)
         r = results[str(seed)]
