@@ -1,0 +1,14 @@
+{
+  "scope": "Fresh source-only development replication of the 14/16 tie. No shift or prospective deployment, model fitting, online updates, extra candidate sweeps, tuning or confirmation.",
+  "source": "runs/door_gripper_20261210",
+  "n": 64,
+  "seeds": {"robot": 21411, "specs": 21412, "router": 21413, "bootstrap": 21414},
+  "independence": "Distinct seeds from all gripper development shards and below all planned deployment seed ranges. Reject any duplicate trial specification, including among the original 80. Every trial has a fresh reset and a new source draw. Never drop or replace a trial.",
+  "policies": ["fixed_feedback", "full", "recent", "compact", "frozen"],
+  "best_fixed": 6,
+  "controller": [2.5, 280.0, 15.0],
+  "weights": [2.5, 0.5, 0.2, 0.25],
+  "design": "Original trial_spec(shifted=False), prefix, Learner.plan and pull. All five actions are chosen before outcome measurement. Restore the same state once per distinct chosen action, sharing identical action outcomes. No training or observation updates.",
+  "primary": "Full-history success minus fixed-feedback success, paired by reset. Success requires absolute hinge-angle error <=0.02 rad and bilateral contact on >=80% of pull clocks. Report both discordant counts, two-sided exact McNemar p and a paired percentile bootstrap 95% interval with 20000 resamples. This is a development check, not an equivalence test.",
+  "secondary": "Per-policy success, mean absolute angular error, bilateral contact, effort and agreement with fixed feedback. No selection among secondary outcomes."
+}

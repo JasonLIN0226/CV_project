@@ -1,0 +1,29 @@
+{
+  "scope": "Synthetic inputs to released memory and classifier only",
+  "torch_version": "2.7.1+cu126",
+  "checkpoint": "m1_mix_final_step50000.pt",
+  "device": "cpu",
+  "fp32_control": {
+    "input_dtype": "torch.float32",
+    "strict_loaded_elements": {
+      "memory_bank": 38825984,
+      "classifier": 31745026
+    },
+    "exact_fifo_updates": 61,
+    "overflows": 31,
+    "first_changed_window_read": 31,
+    "changed_at_step_60": true
+  },
+  "bf16_error": "mat1 and mat2 must have the same dtype, but got BFloat16 and Float",
+  "bf16_with_fp32_classifier_input": {
+    "input_dtype": "torch.bfloat16",
+    "strict_loaded_elements": {
+      "memory_bank": 38825984,
+      "classifier": 31745026
+    },
+    "exact_fifo_updates": 61,
+    "overflows": 31,
+    "first_changed_window_read": 31,
+    "changed_at_step_60": true
+  }
+}

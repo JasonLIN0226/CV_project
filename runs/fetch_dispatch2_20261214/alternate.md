@@ -1,0 +1,3 @@
+# Alternate shipment erratum
+
+An independent scalar comparison found a stale-slot issue in the alternate-order register in stress.json and coverage.json. Its first far item can arrive before the second near item. The old register used the stale code for that second near item, missing the real measurement. Exclude the alternate register entries there. Evaluate an action exactly when the second partner arrives. During each lot keep first near plus first far until second near replaces first far. Keep the candidate action and quantized value in the remaining eight bits. All other schedules in those files have both near items in hand at every far arrival. They matched the independent calculation.

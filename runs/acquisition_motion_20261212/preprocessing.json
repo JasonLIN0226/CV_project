@@ -1,0 +1,64 @@
+{
+  "input": "individual raw I-JEPA observations",
+  "rank": 128,
+  "fit": "reader",
+  "splits": {
+    "reader": [
+      0,
+      384
+    ],
+    "selector": [
+      384,
+      512
+    ],
+    "dev": [
+      512,
+      608
+    ]
+  },
+  "seed": 2718,
+  "count": {
+    "reader": {
+      "keys": [
+        "act",
+        "q",
+        "x",
+        "y"
+      ],
+      "episodes": 768,
+      "query_min": 16,
+      "query_max": 36
+    },
+    "selector": {
+      "keys": [
+        "act",
+        "q",
+        "x",
+        "y"
+      ],
+      "episodes": 256,
+      "query_min": 16,
+      "query_max": 33
+    },
+    "dev": {
+      "keys": [
+        "act",
+        "q",
+        "raw",
+        "x",
+        "y"
+      ],
+      "episodes": 192,
+      "query_min": 16,
+      "query_max": 34
+    }
+  },
+  "sha256": {
+    "reader": "c19af7d3a484f3074c8b04ac30e8534cb2f9c771401c60501732a9cf5becdc86",
+    "selector": "b92f944cb5aacbb624eb869b2ba8d3106bc8616d166e8b38ef83594a442121d6",
+    "dev": "40d1fb1392d78a347dc61aea5c03d28fff03c122801f56b60bac556bac0e500f"
+  },
+  "in_rows": 20240,
+  "out_rows": 32800,
+  "seconds": 20.735268000047654
+}

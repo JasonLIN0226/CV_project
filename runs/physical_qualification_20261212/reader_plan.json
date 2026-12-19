@@ -1,0 +1,19 @@
+{
+  "version": "v4-natural-rotation-readout-1",
+  "target": "Task success probability for each of 16 commands × five goals using training rollouts. No hidden label enters these regressors. Select maximum probability for announced goal, ties use first command.",
+  "reader": {
+    "type": "ExtraTreesRegressor",
+    "n_estimators": 192,
+    "max_features": 1,
+    "min_samples_leaf": 2,
+    "seeds": [
+      17,
+      29,
+      43
+    ]
+  },
+  "representation": "Recent input includes four T poses derived from past RGB and four command waypoints in the query T frame. Raw frames and commanded actions use only legal timestamps. Full history adds initial pose relative to query, cumulative physical turn/translation and movement-weighted moments of commanded waypoints in the frame of the moving T. Each is computed from RGB geometry and observed commands only. All arm-specific regressors share capacity and seeds.",
+  "diagnostics": "In a separate privileged file fit same-capacity CoG classifiers to RGB geometry, I-JEPA features and exact shape poses. Project I-JEPA to 16 components using training prefixes, retain both initial, most recent, temporal moments and their differences. No cue labels, CoG or simulator poses in task-facing models.",
+  "secondary": "Compare a fixed early pose pair, FIFO, reservoir sample, visual contact change, elapsed-time coverage and streaming response summaries on the same unseen families as allocation controls. All bounded variants store up to 64 bytes beyond four free recent frames. These are fitted policies, not exact decision values or oracles.",
+  "bootstrap": "Paired family means across all goals, siblings and the three fixed seeds. 20,000 bootstrap draws, seed 12012."
+}

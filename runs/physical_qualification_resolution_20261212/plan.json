@@ -1,0 +1,13 @@
+{
+  "version": "rail-resolution-development-v1",
+  "scope": "Independent numerical follow-up on the fixed calibration pushes. No parameter search, policy selection, new families, action ranking, F2 or confirmation. The failed previous pilot remains unchanged.",
+  "original": "runs/physical_qualification_slider_20261212/plan.json",
+  "branches": ["weak", "locked", "rigid"],
+  "directions": ["left", "right", "top"],
+  "substeps": [1, 5, 10, 20],
+  "mechanics": "Preserve controller, agent velocity update, commands, damping, arena, payload, force caps, groove and all original checks. Subdivide each native 10 ms physics call equally without changing 10 Hz commands or the 100 Hz agent controller. Rigid combines shell and point mass exactly at the initial payload position by parallel-axis inertia. It is a distinct physical boundary condition, not a finite-friction latch. Do not reposition the slider or the shell during a trajectory.",
+  "checks": "Repeat all original isolated tests and the original pushed gates for every branch and mesh. For the rigid reference measure impulse transfer from the world velocity of its attached material point and check the equivalent two-component momentum, angular momentum and energy. Compare every frame to payload-free external geometry. Reset pixels and commands must match within each direction across modes and resolutions.",
+  "fine_pair": [10, 20],
+  "convergence": "For each direction and mode compare 1.0 ms against 0.5 ms at all 48 common observation clocks. Require maximum displacement discrepancy <= 0.5 px along the rail, Euclidean shell-origin discrepancy <= 1 px, and heading discrepancy <= 0.5 degree. Record all coarser pairs too. No extrapolation beyond this discrete refinement.",
+  "interpretation": "Distinguish the finer-mesh weak-versus-rigid check from the original finite-cap consistency check. Require all original free-body tests, both fine meshes, visibility and convergence per branch. A rigid control cannot rescue a failed finite-cap lock. No automatic progression even if all pass."
+}

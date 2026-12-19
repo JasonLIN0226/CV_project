@@ -1,0 +1,138 @@
+{
+  "task": "fm_ijepa_published",
+  "seed": 29,
+  "device": "cuda",
+  "host": "gl004.hpc.nyu.edu",
+  "python": "3.11.18",
+  "torch": "2.5.1+cu121",
+  "numpy": "1.26.4",
+  "threads": 5,
+  "config": "configs/motion_v2/frozen.yaml",
+  "source_sha256": "d8c0e6ab9e0638422a6900dc2f621327cb05279863b8c94836459bc31504a839",
+  "slurm_job_id": "25689254",
+  "seconds": 359.75073051452637,
+  "info": {
+    "verification": {
+      "step2": 1232,
+      "dataset": true,
+      "evidence": 171,
+      "longgap_receipt": 391,
+      "longgap_features": 194
+    },
+    "manifests": {
+      "ordinary": "9ac43b81eb75456e17f3542e64e8a0ab58282207752ae3712836f6d2ea20032a",
+      "long_gap": "18185ffb796ff954d6d577f0bf134aea22febc54899400411a98e6fe36334925"
+    },
+    "batch_equivalence_max_abs": 0.0,
+    "fm_ijepa_published": {
+      "variant": "published",
+      "tuples_per_epoch": 18824,
+      "updates": 2950,
+      "held_out_pairs": 51,
+      "held_out_listwise": [
+        2.0041443117559243,
+        1.9844658710457665,
+        2.020969390409317,
+        2.0190145773965806,
+        2.0285463836636817,
+        2.0389823628483534,
+        2.047678869048793,
+        2.0574703186664194,
+        2.0631467794843212,
+        2.0650148012369094
+      ],
+      "best_epoch": 2,
+      "parameters": 16023040
+    }
+  },
+  "environment": "motion_v2",
+  "method": "fm_ijepa_published",
+  "reader_seeds": [
+    17,
+    29,
+    43
+  ],
+  "fit_seed": 29,
+  "results": {
+    "ordinary": {
+      "fm_ijepa_teacher_top2": {
+        "memory": "privileged (reads the future)",
+        "seeds": [
+          29
+        ],
+        "position_mse_+3": 0.017450080451946265,
+        "feature_mse_+3": 0.24379065339509942,
+        "position_mse_+3_matched_reader": 0.018005058435204693,
+        "position_mse_+3_per_seed": [
+          0.017450080451946265
+        ],
+        "position_mse_+6": 0.021112854550116945,
+        "feature_mse_+6": 0.2594684906095394,
+        "position_mse_+6_matched_reader": 0.021708510386994784,
+        "position_mse_+6_per_seed": [
+          0.021112854550116945
+        ],
+        "success_rate": 0.13020833333333334
+      },
+      "fm_ijepa_published": {
+        "memory": "full history",
+        "seeds": [
+          29
+        ],
+        "position_mse_+3": 0.01849015550415732,
+        "feature_mse_+3": 0.23839764699090737,
+        "position_mse_+3_matched_reader": 0.01756905148955384,
+        "position_mse_+3_per_seed": [
+          0.01849015550415732
+        ],
+        "position_mse_+6": 0.02245032310474626,
+        "feature_mse_+6": 0.2564563159192353,
+        "position_mse_+6_matched_reader": 0.021470230695902866,
+        "position_mse_+6_per_seed": [
+          0.02245032310474626
+        ],
+        "success_rate": 0.18229166666666666
+      }
+    },
+    "long_gap": {
+      "fm_ijepa_teacher_top2": {
+        "memory": "privileged (reads the future)",
+        "seeds": [
+          29
+        ],
+        "position_mse_+3": 0.040327112583381376,
+        "feature_mse_+3": 0.2776632900494389,
+        "position_mse_+3_matched_reader": 0.04189368130629597,
+        "position_mse_+3_per_seed": [
+          0.040327112583381376
+        ],
+        "position_mse_+6": 0.04395213320384886,
+        "feature_mse_+6": 0.2945693760823692,
+        "position_mse_+6_matched_reader": 0.04478197923803873,
+        "position_mse_+6_per_seed": [
+          0.04395213320384886
+        ],
+        "success_rate": 0.109375
+      },
+      "fm_ijepa_published": {
+        "memory": "full history",
+        "seeds": [
+          29
+        ],
+        "position_mse_+3": 0.03975488280536696,
+        "feature_mse_+3": 0.29743800580485175,
+        "position_mse_+3_matched_reader": 0.04122982842655317,
+        "position_mse_+3_per_seed": [
+          0.03975488280536696
+        ],
+        "position_mse_+6": 0.04406583426139569,
+        "feature_mse_+6": 0.3204733606024848,
+        "position_mse_+6_matched_reader": 0.04567423560342045,
+        "position_mse_+6_per_seed": [
+          0.04406583426139569
+        ],
+        "success_rate": 0.265625
+      }
+    }
+  }
+}

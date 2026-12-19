@@ -1,0 +1,5 @@
+# E3 diagnosis after the shorter pushes
+
+The revised delivery menu shows that plate friction alone recovers 45.83 of 47.92 available points when supplied by an oracle. This suggests a simple observable shortcut. The following is an exploratory follow-up on reused development placements.
+
+Use only the y coordinate of the plate at the final sample of the third calibration stroke. This is the last offer in the existing FIFO stream. Set a binary feature by comparing that measurement to the training median at that clock. Retain it in one byte, replacing neither the public clock nor the four recent samples. At the final decision use the mean success per action and request among all training examples with the same bit. No learned selector, friction labels, online calibration or timing search. Use smallest-index ties. Compare with the same training-mean rule without the bit, full history and the privileged pair maximum. Report the indicator's retrospective agreement with the low-traction surface, counting the larger-than-median side as low traction. Run all conditions and do not change the feature after inspecting accuracy. No qualification claims.

@@ -1,0 +1,25 @@
+# Why do the historical and annotation-free PushT readers differ?
+
+**Privileged development diagnostic only.** This design was fixed before fitting its eight cells. Existing development diagnostics motivated the comparison. No selector is trained and none of these readers is a confirmation result.
+
+| Factor | Level 0 | Level 1 |
+|---|---|---|
+| Representation | Ordinary training-frame PCA and individual target basis | Historical paired PCA and sibling-amplified target basis |
+| Explicit cue exposure | Ordinary random pair on the intervention draws | Correct first and last marked frames on those draws |
+| Reader regime | Four-recent-frame predictor, then frozen with a learned residual adapter | Historical integrated predictor trained end to end |
+
+Run all eight cells separately for the clean v5b and distractor v5c collections and reader seeds 17, 29 and 43. Hold the trajectories, action interface, four recent frames, two historical slots, projected dimensions, +6 and +12 terminal forecast targets, epoch order and batch membership fixed. Each batch contains equal counts of masked memory, one uniformly sampled frame, a uniform pair, and an intervention pair. Within each seed the same examples occupy the intervention quarter in both exposure arms. Only those two stored indices change. Ordinary uniform sampling permits accidental cue hits. Both correct and random pairs obey the same memory and query budget. Their age distributions differ. Store the measured exposure rates. No additional frame or cue indicator is supplied to the network.
+
+## Training and alignment
+
+Use the ordinary study's tensors and the historical per-seed forecast packs. Verify ordered episode and family identifiers against the same observation index, query clocks, episode counts, action sequences, horizons and projection dimensions. Only training rows are extracted during fitting and preflight. The observation index and split membership serve alignment. The experiment never opens a confirmation episode. The historical hidden center-of-gravity class is unused.
+
+Use the unmodified 512-wide integrated predictor including its dropout and count feature, adapting slot coordinate order at its interface. The residual regime fits the 256-wide A0 network on recent inputs for 60 epochs, freezes it, and trains a zero-output residual adapter for another 60 epochs. Reuse the same recent predictor for both exposure arms within a representation and seed. The integrated regime receives 60 epochs with memory. Each trained phase uses batches of 64, AdamW at 0.001 with weight decay 0.0001, and cosine annealing. Pair the parameter initialization within each regime and the dropout stream across representation and exposure conditions. In both regimes the action preceding frame zero is a constant zero. Historical training used a different frame-zero convention. These are regimen contrasts including training stage count, parameterization, optimization and regularization. They do not isolate architecture alone.
+
+The representation factor changes the input projection and output basis together. Each arm trains on its archived compact loss, which includes all 5,120 coordinates in the corresponding training normalization. The original numerical standardization implementations can differ slightly. For scoring, verify the original checkpoint digest, use its basis and scale to convert the paired reader's predictions to the ordinary study's standardized coordinates, and compare with the exact same observed futures. The original model weights are never used. Report the measured normalization and target alignment. The ordinary PCA is shared across reader seeds, whereas the historical archive contains a basis per seed.
+
+## Readouts and falsification
+
+After all fits, measure errors on the development families given the correct two cue frames, masked slots, another sibling's evidence at identical indices, a cross-family donor at the same indices, and the last two eligible frames. Sibling substitution is the primary content intervention. The primary endpoint is the masked error minus the correct-pair error, averaged over both horizons and all standardized coordinates. Positive means that correct evidence improves prediction. Also report swapped minus correct, FIFO minus correct and raw feature errors. A positive swap gap without a positive masked-minus-correct result is insufficient to establish a benefit from the correct content.
+
+Estimate the change in this endpoint for each factor at fixed levels of the other factors, and averaged equally across their levels. Positive effects favor level 1. Interactions are differences of effects. An interval crossing zero is inconclusive. Use 20,000 paired family bootstrap draws separately by variant, averaging three siblings and the three paired seeds within family. Intervals condition on fitted checkpoints and any donor mapping. No multiplicity adjustment. These are exploratory comparisons on 32 development families per variant. They do not establish task success, explain every change in the historical recipe, or measure whether a policy retrieves a cue.

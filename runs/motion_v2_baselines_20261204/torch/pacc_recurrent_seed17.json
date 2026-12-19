@@ -1,0 +1,88 @@
+{
+  "task": "pacc_recurrent",
+  "seed": 17,
+  "device": "cuda",
+  "host": "gl006.hpc.nyu.edu",
+  "python": "3.11.18",
+  "torch": "2.5.1+cu121",
+  "numpy": "1.26.4",
+  "threads": 5,
+  "config": "configs/motion_v2/frozen.yaml",
+  "source_sha256": "d8c0e6ab9e0638422a6900dc2f621327cb05279863b8c94836459bc31504a839",
+  "slurm_job_id": "25689129",
+  "seconds": 521.9030754566193,
+  "info": {
+    "verification": {
+      "step2": 1232,
+      "dataset": true,
+      "evidence": 171,
+      "longgap_receipt": 391,
+      "longgap_features": 194
+    },
+    "manifests": {
+      "ordinary": "9ac43b81eb75456e17f3542e64e8a0ab58282207752ae3712836f6d2ea20032a",
+      "long_gap": "18185ffb796ff954d6d577f0bf134aea22febc54899400411a98e6fe36334925"
+    },
+    "batch_equivalence_max_abs": 0.0,
+    "pacc_recurrent": {
+      "variant": "recurrent",
+      "steps": 3000,
+      "loss_first": 0.09373904019594193,
+      "loss_last": 0.08838268369436264,
+      "parameters": 448131,
+      "continued_from_step": 0
+    }
+  },
+  "environment": "motion_v2",
+  "method": "pacc_recurrent",
+  "reader_seeds": [
+    17,
+    29,
+    43
+  ],
+  "fit_seed": 17,
+  "results": {
+    "ordinary": {
+      "pacc_recurrent": {
+        "memory": "bounded",
+        "seeds": [
+          17
+        ],
+        "position_mse_+3": 0.022961619974229113,
+        "feature_mse_+3": 0.23535079915169524,
+        "position_mse_+3_matched_reader": 0.023031881549848098,
+        "position_mse_+3_per_seed": [
+          0.022961619974229113
+        ],
+        "position_mse_+6": 0.026376538663313284,
+        "feature_mse_+6": 0.2499227664231224,
+        "position_mse_+6_matched_reader": 0.026691780758810884,
+        "position_mse_+6_per_seed": [
+          0.026376538663313284
+        ],
+        "success_rate": null
+      }
+    },
+    "long_gap": {
+      "pacc_recurrent": {
+        "memory": "bounded",
+        "seeds": [
+          17
+        ],
+        "position_mse_+3": 0.042872264464077346,
+        "feature_mse_+3": 0.27095090572930913,
+        "position_mse_+3_matched_reader": 0.04306079955963903,
+        "position_mse_+3_per_seed": [
+          0.042872264464077346
+        ],
+        "position_mse_+6": 0.0448348452275461,
+        "feature_mse_+6": 0.28369103405380236,
+        "position_mse_+6_matched_reader": 0.045106937073796184,
+        "position_mse_+6_per_seed": [
+          0.0448348452275461
+        ],
+        "success_rate": null
+      }
+    }
+  }
+}

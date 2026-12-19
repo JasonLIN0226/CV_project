@@ -1,0 +1,90 @@
+{
+  "phase": "development",
+  "environment": "PushT v5b",
+  "model": "quentinll/lewm-pusht",
+  "revision": "22b330c28c27ead4bfd1888615af1340e3fe9052",
+  "frozen": true,
+  "model_context": 3,
+  "stride": 5,
+  "write_stride": 5,
+  "historical_slots": 2,
+  "slot_bytes": 776,
+  "extra_actuator_state_bytes": 32,
+  "fit_families": {
+    "reader": 720,
+    "selector": 240
+  },
+  "family_order": "SHA256(native-v1/<family_id>)",
+  "validation_families": 32,
+  "all_siblings": true,
+  "exposure_for_diagnostics_only": true,
+  "seeds": {
+    "reader": [
+      17,
+      29,
+      43
+    ],
+    "selector": [
+      17,
+      29,
+      43
+    ]
+  },
+  "model_fit_epochs": 0,
+  "residual_adapter": {
+    "input": 798,
+    "hidden": [
+      128,
+      256
+    ],
+    "encoding": [
+      128,
+      96
+    ],
+    "output": 192,
+    "epochs": 60,
+    "history_sampling": {
+      "uniform": 0.4,
+      "fifo": 0.25,
+      "endpoints": 0.15,
+      "all": 0.2
+    },
+    "history_dropout": 0.15,
+    "token_dropout": 0.05
+  },
+  "selector": {
+    "epochs": 50,
+    "item": [
+      32,
+      12
+    ],
+    "recent": [
+      16,
+      8
+    ],
+    "decision": [
+      64,
+      3
+    ],
+    "train": "stochastic exact terminal risk",
+    "deployment": "greedy"
+  },
+  "optimizer": {
+    "kind": "AdamW",
+    "batch_size": 64,
+    "lr": 0.001,
+    "weight_decay": 0.01,
+    "clip_norm": 1
+  },
+  "checkpoint": "last",
+  "primary": "projected MSE at q+5 from q",
+  "control": "projected MSE at q from q-5",
+  "ordinary_preservation_ratio": 1.05,
+  "slot_swap_seed": 605,
+  "paired_bootstrap": {
+    "unit": "family",
+    "draws": 20000,
+    "seed": 941,
+    "conditional_on_fixed_seeds": true
+  }
+}

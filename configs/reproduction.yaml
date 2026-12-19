@@ -95,12 +95,12 @@ environments:
 
   motion_v2:
     summary: a ball is kicked into a new lane, then hidden; its direction can only be read from two frames after the kick
-    dataset: {name: Motion v2, episodes: {train: 1024, validation: 192}, availability: "dataset archive only on a teammate's storage (/scratch/xy3257); not available to this account"}
+    dataset: {name: Motion v2, episodes: {train: 1024, validation: 192}, availability: "motion-v2-frozen-assets-v1.tar, shared read-only on Torch"}
     split: validation, 96 scene pairs; ordinary interval is primary, long gap is reported separately
     seeds: {readers: [17, 29, 43], students: [17, 29, 43]}
     horizons: [3, 6]
     encoder: {name: I-JEPA ViT-H/14, frozen: true}
-    predictor: {architecture: Motion v2 reader (src/bounded_memory/environments/motion_v2/reader_v2.py), availability: "three frozen readers only on a teammate's storage"}
+    predictor: {architecture: Motion v2 reader (src/bounded_memory/environments/motion_v2/reader_v2.py), availability: "seeds 17, 29 and 43 in the shared, checksum-pinned archive"}
     metrics:
       position_mse: {primary: true, direction: lower, definition: mean squared error of the decoded normalised ball position}
       feature_mse: {direction: lower}
@@ -109,10 +109,10 @@ environments:
     evidence:
       step34: results/motion_v2/step3_4_recovery1/terminal_evidence/repo/results/motion_v2/step3_4_recovery1/gpu
       step2: results/motion_v2/v2_3_1_resubmission/terminal_evidence/repo/results/motion_v2/v2_3_1/step2_gpu_attempt1
-    missing_assets: [frozen Motion v2 readers (seeds 17, 29, 43), I-JEPA feature caches, the dataset archive]
+    frozen_assets: "motion_v2.literature.assets checks the shared Torch archive and stages both intervals under BM_MOTION_ROOT"
     from_scratch: "not attempted. The original run scripts (src/bounded_memory/environments/motion_v2/pipeline: run_step1.py, run_step2.py, run_step34_recovery1.py) are kept byte-identical but verify checksums registered under their old paths and require one A100; they need re-registration before they run"
     code: src/bounded_memory/environments/motion_v2/ (environment, generator, reader, metrics, students; tests/motion_v2) and pipeline/ (original run scripts, not runnable yet)
-    configs: {replay: configs/motion_v2/evidence.yaml}
+    configs: {replay: configs/motion_v2/evidence.yaml, frozen: configs/motion_v2/frozen.yaml}
   pusht:
     summary: hidden centre-of-gravity PushT; a push after the query turns the block according to a class seen only early in the episode
     versions:
@@ -205,6 +205,14 @@ tasks:
     seeds: [17, 29, 43]
     needs: [gate.assets.team_bundle, gate.validate.migration]
     resources: {cpus: 4, mem: 16G, time: "00:30:00"}
+  gate.replay.weaver:
+    script: scripts/train_baselines/gate.py
+    config: configs/gate/team_bundle.yaml
+    out: gate/replay
+    seeds: [17, 29, 43]
+    args: --method weaver_sparse
+    needs: [gate.assets.team_bundle]
+    resources: {cpus: 4, mem: 16G, time: "00:20:00"}
   gate.replay.pafu_kv:
     script: scripts/train_baselines/gate.py
     config: configs/gate/team_bundle.yaml
@@ -723,7 +731,7 @@ tasks:
     args: --stage-a ${BM_RUN}/synergy/stageA_retrained_readers_gpu
     needs: [synergy.retrain_readers_gpu.stage_a]
     resources: {cpus: 2, mem: 8G, time: "00:20:00"}
-  # ---------------------------------------------------------------- Motion v2: evidence replay only
+  # ---------------------------------------------------------------- Motion v2
   motion_v2.replay.evidence:
     script: scripts/evaluate/motion_v2.py
     config: configs/motion_v2/evidence.yaml
@@ -738,6 +746,52 @@ tasks:
     seeds: [0]
     args: --students ${BM_RUN}/motion_v2/students_retrained
     resources: {cpus: 4, mem: 8G, time: "01:00:00"}
+  motion_v2.literature.assets:
+    script: scripts/prepare_data/motion_v2_frozen.py
+    seeds: null
+    args: --source ${BM_MOTION_SOURCE} --out ${BM_MOTION_ROOT} --receipt ${BM_OUT}/motion_v2/literature/torch_archive.json
+    resources: {cpus: 3, mem: 10G, time: "00:30:00"}
+  motion_v2.literature.fixed:
+    script: scripts/train_baselines/motion_v2.py
+    config: configs/motion_v2/frozen.yaml
+    out: motion_v2/literature/torch
+    seeds: [0]
+    variants: {method: [weaver_sparse, pacc_teacher_full]}
+    needs: [motion_v2.literature.assets]
+    resources: {cpus: 4, mem: 16G, time: "00:20:00"}
+  motion_v2.literature.fit:
+    script: scripts/train_baselines/motion_v2.py
+    config: configs/motion_v2/frozen.yaml
+    out: motion_v2/literature/torch
+    seeds: [17, 29, 43]
+    device: cuda
+    variants: {method: [pafu_kv, pafu_kv_repo, pacc_full, pacc_recurrent, fm_ijepa_published, fm_ijepa_online]}
+    args: --checkpoints ${BM_RUN}/motion_v2/checkpoints
+    needs: [motion_v2.literature.assets]
+    resources: {cpus: 5, mem: 30G, time: "02:30:00", gpu: 1}
+  motion_v2.literature.encode_dinov2:
+    script: scripts/encode/dinov2_motion_v2.py
+    config: configs/motion_v2/frozen.yaml
+    seeds: null
+    args: --device cuda --out ${BM_RUN}/motion_v2/dino
+    needs: [motion_v2.literature.assets]
+    resources: {cpus: 4, mem: 24G, time: "01:00:00", gpu: 1}
+  motion_v2.literature.dinov2:
+    script: scripts/train_baselines/motion_v2.py
+    config: configs/motion_v2/frozen.yaml
+    out: motion_v2/literature/torch
+    seeds: [17, 29, 43]
+    device: cuda
+    variants: {method: [fm_dinov2_published, fm_dinov2_online]}
+    args: --descriptors ${BM_RUN}/motion_v2/dino
+    needs: [motion_v2.literature.encode_dinov2]
+    resources: {cpus: 5, mem: 30G, time: "02:30:00", gpu: 1}
+  motion_v2.literature.report:
+    script: scripts/aggregate_results/motion_v2_literature.py
+    seeds: null
+    args: --run ${BM_OUT}/motion_v2/literature
+    needs: [motion_v2.literature.fixed, motion_v2.literature.fit, motion_v2.literature.dinov2]
+    resources: {cpus: 1, mem: 2G, time: "00:10:00"}
   # ---------------------------------------------------------------- PushT: data, encoding, predictor, retention
   # The marker testbeds (v5b, v5c; v5c is the main one). Corpora, features and checkpoints under ${BM_SCRATCH}/pusht.
   # Recorded run: runs/pusht_cog_20261124/ (Torch, jobs listed there; seeds 17/29/43).
@@ -770,6 +824,45 @@ tasks:
     args: --data-root ${BM_SCRATCH}/pusht --out ${BM_OUT}/pusht --threads 16
     needs: [pusht.train_predictor]
     resources: {cpus: 16, mem: 128G, time: "08:00:00"}
+  pusht.encode_dinov2:
+    script: scripts/encode/dinov2_pusht.py
+    seeds: null
+    variants: {version: [v5c, v5b]}
+    args: --data-root ${BM_SCRATCH}/pusht --device cuda
+    needs: [pusht.prepare_data]
+    resources: {cpus: 4, mem: 24G, time: "02:00:00", gpu: 1}
+  pusht.baselines.controls:
+    script: scripts/evaluate/pusht_baselines.py
+    seeds: [17, 29, 43]
+    device: cpu
+    variants: {version: [v5c, v5b]}
+    args: --data-root ${BM_SCRATCH}/pusht --out ${BM_OUT}/pusht --methods controls keep_first prediction_surprise weaver_sparse pacc_teacher_full fm_ijepa_teacher_top2
+    needs: [pusht.retention]
+    resources: {cpus: 4, mem: 16G, time: "01:00:00"}
+  pusht.baselines.pafu:
+    script: scripts/evaluate/pusht_baselines.py
+    seeds: [17, 29, 43]
+    device: cpu
+    variants: {version: [v5c, v5b]}
+    args: --data-root ${BM_SCRATCH}/pusht --out ${BM_OUT}/pusht --methods pafu_kv_aux pafu_kv_repo_aux aux_attention pafu_teacher_top2
+    needs: [pusht.train_predictor]
+    resources: {cpus: 8, mem: 32G, time: "02:00:00"}
+  pusht.baselines.ijepa:
+    script: scripts/evaluate/pusht_baselines.py
+    seeds: [17, 29, 43]
+    device: cuda
+    variants: {version: [v5c, v5b], methods: [pacc_full, pacc_recurrent, fm_ijepa_published, fm_ijepa_online]}
+    args: --data-root ${BM_SCRATCH}/pusht --out ${BM_OUT}/pusht
+    needs: [pusht.train_predictor]
+    resources: {cpus: 5, mem: 64G, time: "08:00:00", gpu: 1}
+  pusht.baselines.dinov2:
+    script: scripts/evaluate/pusht_baselines.py
+    seeds: [17, 29, 43]
+    device: cuda
+    variants: {version: [v5c, v5b], methods: [fm_dinov2_published, fm_dinov2_online, fm_dinov2_teacher_top2]}
+    args: --data-root ${BM_SCRATCH}/pusht --out ${BM_OUT}/pusht
+    needs: [pusht.encode_dinov2, pusht.train_predictor]
+    resources: {cpus: 5, mem: 64G, time: "08:00:00", gpu: 1}
 
 results:
   # Gate has two retraining routes. retrain_scorer: only our scorer and its twin are retrained, on the team's
@@ -898,21 +991,23 @@ results:
                  status: retrainable, tolerance: per_seed,
                  note: "environments/synergy/train_readers.py on features re-encoded by environments/synergy/dataset.py (the original study only accepted the team's unpublished cache); the retrained readers are compared on the confirmation cost table and the reference policies, students are not retrained on them"}}
   motion_v2:
-    # Every number is recomputed from tracked loss arrays (status replayable); nothing can be rerun on the environment.
+    # Project controls come from the registered losses. The shared archive supports frozen-reader evaluations.
     - {id: reference_arms, panel_keys: {a: floor, b: oracle}, group: reference, metric: position_mse,
        replay: {task: motion_v2.replay.evidence, status: replayable, tolerance: exact, source: step-2 reader qualification (v2.3.1)},
        retrain: {status: extracted_only, note: "reader training not attempted; see environments.motion_v2.from_scratch"}}
     - {id: online_validation, group: all methods, metric: position_mse,
        covers: "7 project baselines, 18 student arms (2 architectures x 9 labels), 3 references; ordinary and long-gap intervals; horizons +3 and +6",
        replay: {task: motion_v2.replay.evidence, status: replayable, tolerance: exact, source: step 3/4 online validation (17925)},
-       retrain: {task: motion_v2.retrain.students, status: assets_missing,
-                 note: "the 54 students are refitted from the tracked labels (motion_v2.retrain.students), but scoring them online needs the frozen readers and features"}}
+       retrain: {task: motion_v2.retrain.students, status: retrainable,
+                 note: "the 54 students are refitted from tracked labels; the frozen readers and features are in the shared archive"}}
     - {id: student_selection, group: negative_result,
        finding: "16 of 18 student arms, including every deletion-cost and shuffled-label arm, kept their initial weights: validation cross-entropy never improved on step 0; only the two future-attention arms trained",
        replay: {task: motion_v2.replay.evidence, status: replayable, tolerance: exact}, retrain: {task: motion_v2.retrain.students, status: retrainable, tolerance: per_seed,
                  note: "refitted from the tracked teacher labels; compared with the recorded training histories"}}
-    - {id: literature_baselines, panel_keys: [pafu, c2r, fm], group: literature, replay: {status: assets_missing}, retrain: {status: not_run},
-       note: "PaFu-KV, Compress to Remember and FrameMorrow were never run on Motion v2"}
+    - {id: literature_baselines, group: literature, metric: position_mse,
+       replay: {task: motion_v2.literature.report, status: replayable, tolerance: exact},
+       retrain: {task: motion_v2.literature.fit, status: retrainable, tolerance: per_seed},
+       note: "PaFu-KV, Compress to Remember, both FrameMorrow encoders and WEAVER-style sparse memory; two-slot, full-history and privileged rows are labelled"}
   pusht:
     - {id: v5_marker_corpus, group: data, replay: {status: not_run}, retrain: {task: pusht.prepare_data, variant: v5, status: retrainable,
        note: "needs the PushT simulator packages (gym-pusht, pymunk); not rerun in this reproduction"}}
@@ -926,6 +1021,9 @@ results:
        retrain: {task: pusht.train_predictor, variant: [v5b, v5c], status: recorded},
        note: "v5c, 3 seeds, +12: recent-only 0.743 / sibling ID 0.33, marker frames 0.474 / 0.86 (runs/pusht_cog_20261124/README.md)"}
     - {id: retention, panel_keys: [floor, oracle, ours], group: all methods, source: runs/pusht_cog_20261124/,
-       replay: {status: not_run, note: scorers and predictors are in the Hugging Face bundle cv-project-team5guys/pusht-hidden-cog-v1; no replay task yet},
+       replay: {task: pusht.baselines.controls, status: recorded, note: checked all eight published policies and both horizons on each released checkpoint},
        retrain: {task: pusht.retention, variant: [v5b, v5c], status: recorded},
-       note: "v5c, 3 seeds, +12 latent error: recent-only 0.743, visual diversity 0.618 (44% marker kept), ours 0.473 (100%), marker frames 0.474; literature baselines (PaFu-KV, Compress to Remember, FrameMorrow) not run on PushT"}
+       note: "v5c, 3 seeds, +12 latent error: recent-only 0.743, visual diversity 0.618 (44% marker kept), ours 0.473 (99.7%), marker frames 0.474"}
+    - {id: literature_baselines, group: literature and heuristics, source: runs/pusht_baselines_20261204/,
+       tasks: [pusht.baselines.controls, pusht.baselines.pafu, pusht.baselines.ijepa, pusht.baselines.dinov2],
+       note: "Frozen predictor seeds 17/29/43 on both v5c and v5b. Per-method validation metrics and access conditions are in the run report."}

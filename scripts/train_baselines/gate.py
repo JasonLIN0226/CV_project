@@ -5,6 +5,7 @@
 
 Methods (one per call, so each is its own job):
 
+    weaver_sparse         stride-5 sparse memory, two older frames and four recent frames
     pafu_kv               PaFu-KV as published: one stored score per frame. Also scores its teacher.
     pafu_kv_repo          the repo's earlier PaFu-KV adaptation (re-scores the residents at each eviction)
     pacc_full             Compress to Remember as published: reads the whole history at the query
@@ -31,7 +32,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 from bounded_memory import runs  # noqa: E402
 from bounded_memory.environments.gate.experiment import Scorer, open_assets  # noqa: E402
 
-METHODS = ("pafu_kv", "pafu_kv_repo", "pacc_full", "pacc_recurrent", "fm_dinov2_published", "fm_dinov2_online",
+METHODS = ("weaver_sparse", "pafu_kv", "pafu_kv_repo", "pacc_full", "pacc_recurrent", "fm_dinov2_published", "fm_dinov2_online",
            "fm_ijepa_published", "fm_ijepa_online")
 
 
@@ -51,7 +52,10 @@ def main():
     scorer = Scorer(open_assets(config, args.device), args.seed, task)
     model, train, val, device = scorer.model, scorer.train, scorer.val, scorer.assets.device
 
-    if args.method == "pafu_kv":
+    if args.method == "weaver_sparse":
+        from bounded_memory.evaluation.heuristics.weaver import weaver_sparse
+        scorer.add(args.method, [weaver_sparse(range(e.candidates)) for e in val])
+    elif args.method == "pafu_kv":
         from bounded_memory.methods.pafu_kv import gate as pafu
         head, task.info["pafu_kv"] = pafu.train(model, train, seed, device, steps=hyper["pafu_kv"]["steps"])
         scorer.add("pafu_kv", pafu.select(head, val, device))

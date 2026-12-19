@@ -1,0 +1,2062 @@
+{
+  "seeds": [
+    17,
+    29,
+    43
+  ],
+  "validation_episodes_per_seed": 96,
+  "complete": true,
+  "groups": {
+    "Online policies": {
+      "recent_only": "Recent four frames",
+      "fifo": "FIFO",
+      "first_frame": "Keep the first frame (one slot)",
+      "keep_first": "Keep the first two frames",
+      "random": "Random deletion",
+      "temporal_buckets": "Temporal buckets",
+      "reservoir": "Reservoir",
+      "visual_diversity": "Visual diversity",
+      "prediction_surprise": "Prediction surprise",
+      "aux_attention": "Auxiliary reader attention",
+      "weaver_sparse": "WEAVER-style sparse memory, stride 5",
+      "pafu_kv_aux": "PaFu-KV, write-once",
+      "pafu_kv_repo_aux": "PaFu-KV, project rescoring variant",
+      "pacc_recurrent": "Compress to Remember, recurrent two slots",
+      "fm_ijepa_online": "FrameMorrow, I-JEPA, two slots",
+      "fm_dinov2_online": "FrameMorrow, DINOv2, two slots",
+      "full_history_imitation": "L2M-style output imitation, matched selector",
+      "deletion_cost": "Deletion-cost scorer"
+    },
+    "Policy variants with access to the full history": {
+      "random_pair": "Uniform pair sampled at the query",
+      "pacc_full": "Compress to Remember, full history",
+      "fm_ijepa_published": "FrameMorrow, I-JEPA, full history",
+      "fm_dinov2_published": "FrameMorrow, DINOv2, full history"
+    },
+    "Reference and teacher policies": {
+      "marker": "First and last marker frames (privileged)",
+      "pair_oracle": "Exhaustive best pair (+12 target available)",
+      "pacc_teacher_full": "Compress to Remember teacher, frozen reader on all slots",
+      "pafu_teacher_top2": "PaFu-KV attention teacher (+6 observations available)",
+      "fm_ijepa_teacher_top2": "FrameMorrow I-JEPA teacher (+12 observations available)",
+      "fm_dinov2_teacher_top2": "FrameMorrow DINOv2 teacher (+12 observations available)"
+    }
+  },
+  "versions": {
+    "v5c": {
+      "recent_only": {
+        "marker_hit": 0.0,
+        "h6": {
+          "mse": 0.3946724679424531,
+          "sibling_id": 0.3333333333333333
+        },
+        "h12": {
+          "mse": 0.7431804893745316,
+          "sibling_id": 0.3333333333333333
+        },
+        "h12_mse_by_seed": {
+          "17": 0.7471566057453553,
+          "29": 0.7405849425122142,
+          "43": 0.7417999198660254
+        }
+      },
+      "fifo": {
+        "marker_hit": 0.0,
+        "h6": {
+          "mse": 0.3948333566853156,
+          "sibling_id": 0.3333333333333333
+        },
+        "h12": {
+          "mse": 0.7431279882374737,
+          "sibling_id": 0.3333333333333333
+        },
+        "h12_mse_by_seed": {
+          "17": 0.7475582240149379,
+          "29": 0.7402464682236314,
+          "43": 0.7415792724738518
+        }
+      },
+      "first_frame": {
+        "marker_hit": null,
+        "h6": {
+          "mse": 0.3943502415592472,
+          "sibling_id": 0.3333333333333333
+        },
+        "h12": {
+          "mse": 0.7447159021264976,
+          "sibling_id": 0.3333333333333333
+        },
+        "h12_mse_by_seed": {
+          "17": 0.7477610629672805,
+          "29": 0.7419775618861119,
+          "43": 0.7444090815261006
+        }
+      },
+      "keep_first": {
+        "marker_hit": 0.0,
+        "h6": {
+          "mse": 0.39448095159605145,
+          "sibling_id": 0.3333333333333333
+        },
+        "h12": {
+          "mse": 0.7445254307240248,
+          "sibling_id": 0.3333333333333333
+        },
+        "h12_mse_by_seed": {
+          "17": 0.7473966842517257,
+          "29": 0.741722239802281,
+          "43": 0.7444573681180676
+        }
+      },
+      "random": {
+        "marker_hit": 0.0,
+        "h6": {
+          "mse": 0.3949745033039815,
+          "sibling_id": 0.3368055555555555
+        },
+        "h12": {
+          "mse": 0.7451790806113018,
+          "sibling_id": 0.3333333333333333
+        },
+        "h12_mse_by_seed": {
+          "17": 0.7485513106609384,
+          "29": 0.7445722334086895,
+          "43": 0.7424136977642775
+        }
+      },
+      "temporal_buckets": {
+        "marker_hit": 0.0,
+        "h6": {
+          "mse": 0.3946967889399578,
+          "sibling_id": 0.3333333333333333
+        },
+        "h12": {
+          "mse": 0.744262902583513,
+          "sibling_id": 0.3333333333333333
+        },
+        "h12_mse_by_seed": {
+          "17": 0.7475847133124868,
+          "29": 0.7420126460492611,
+          "43": 0.7431913483887911
+        }
+      },
+      "reservoir": {
+        "marker_hit": 0.1284722222222222,
+        "h6": {
+          "mse": 0.38557650407569277,
+          "sibling_id": 0.3680555555555556
+        },
+        "h12": {
+          "mse": 0.702263803842167,
+          "sibling_id": 0.4027777777777778
+        },
+        "h12_mse_by_seed": {
+          "17": 0.7257724525406957,
+          "29": 0.6807005368173122,
+          "43": 0.7003184221684933
+        }
+      },
+      "visual_diversity": {
+        "marker_hit": 0.4375,
+        "h6": {
+          "mse": 0.36090479682510096,
+          "sibling_id": 0.4548611111111111
+        },
+        "h12": {
+          "mse": 0.618319012535115,
+          "sibling_id": 0.5729166666666666
+        },
+        "h12_mse_by_seed": {
+          "17": 0.6247548076013724,
+          "29": 0.6169276686074833,
+          "43": 0.6132745613964895
+        }
+      },
+      "prediction_surprise": {
+        "marker_hit": 0.09722222222222222,
+        "h6": {
+          "mse": 0.3869585320094807,
+          "sibling_id": 0.3506944444444445
+        },
+        "h12": {
+          "mse": 0.7082326931671964,
+          "sibling_id": 0.375
+        },
+        "h12_mse_by_seed": {
+          "17": 0.7113645918046435,
+          "29": 0.6973250162166854,
+          "43": 0.7160084714802603
+        }
+      },
+      "aux_attention": {
+        "marker_hit": 0.8368055555555556,
+        "h6": {
+          "mse": 0.32066413529941606,
+          "sibling_id": 0.6354166666666667
+        },
+        "h12": {
+          "mse": 0.5164073800357679,
+          "sibling_id": 0.7777777777777778
+        },
+        "h12_mse_by_seed": {
+          "17": 0.520794338081032,
+          "29": 0.5070271574271222,
+          "43": 0.5214006445991496
+        }
+      },
+      "weaver_sparse": {
+        "marker_hit": 0.0,
+        "h6": {
+          "mse": 0.3943409922843178,
+          "sibling_id": 0.3333333333333333
+        },
+        "h12": {
+          "mse": 0.7431551856506202,
+          "sibling_id": 0.3333333333333333
+        },
+        "h12_mse_by_seed": {
+          "17": 0.7471400965005159,
+          "29": 0.7399688682829341,
+          "43": 0.7423565921684107
+        }
+      },
+      "pafu_kv_aux": {
+        "marker_hit": 0.9965277777777778,
+        "h6": {
+          "mse": 0.30528852289232117,
+          "sibling_id": 0.7048611111111112
+        },
+        "h12": {
+          "mse": 0.4587280560388333,
+          "sibling_id": 0.875
+        },
+        "h12_mse_by_seed": {
+          "17": 0.4542453905257086,
+          "29": 0.46236906774962944,
+          "43": 0.45956970984116197
+        }
+      },
+      "pafu_kv_repo_aux": {
+        "marker_hit": 0.9722222222222222,
+        "h6": {
+          "mse": 0.30397978437960976,
+          "sibling_id": 0.6944444444444444
+        },
+        "h12": {
+          "mse": 0.47190043040447766,
+          "sibling_id": 0.8645833333333333
+        },
+        "h12_mse_by_seed": {
+          "17": 0.4538723435252905,
+          "29": 0.48428908626859385,
+          "43": 0.4775398614195486
+        }
+      },
+      "pacc_recurrent": {
+        "marker_hit": null,
+        "h6": {
+          "mse": 0.3944657204362253,
+          "sibling_id": 0.3333333333333333
+        },
+        "h12": {
+          "mse": 0.7442900409094161,
+          "sibling_id": 0.3333333333333333
+        },
+        "h12_mse_by_seed": {
+          "17": 0.7482887223983804,
+          "29": 0.7417381933579842,
+          "43": 0.7428432069718838
+        }
+      },
+      "fm_ijepa_online": {
+        "marker_hit": 0.0,
+        "h6": {
+          "mse": 0.39430296620250577,
+          "sibling_id": 0.3333333333333333
+        },
+        "h12": {
+          "mse": 0.7434627640371522,
+          "sibling_id": 0.3333333333333333
+        },
+        "h12_mse_by_seed": {
+          "17": 0.7471789078166088,
+          "29": 0.7414960140983263,
+          "43": 0.7417133701965213
+        }
+      },
+      "fm_dinov2_online": {
+        "marker_hit": 0.0,
+        "h6": {
+          "mse": 0.39433189797111684,
+          "sibling_id": 0.3333333333333333
+        },
+        "h12": {
+          "mse": 0.7441248291482528,
+          "sibling_id": 0.3333333333333333
+        },
+        "h12_mse_by_seed": {
+          "17": 0.7476693963011106,
+          "29": 0.7418903910244504,
+          "43": 0.7428147001191974
+        }
+      },
+      "full_history_imitation": {
+        "marker_hit": 0.9791666666666666,
+        "h6": {
+          "mse": 0.30448937483338845,
+          "sibling_id": 0.6597222222222222
+        },
+        "h12": {
+          "mse": 0.4618290695361793,
+          "sibling_id": 0.861111111111111
+        },
+        "h12_mse_by_seed": {
+          "17": 0.477492692725112,
+          "29": 0.463092480165263,
+          "43": 0.44490203571816284
+        }
+      },
+      "deletion_cost": {
+        "marker_hit": 0.9965277777777778,
+        "h6": {
+          "mse": 0.30596774813926053,
+          "sibling_id": 0.704861111111111
+        },
+        "h12": {
+          "mse": 0.4733935109236174,
+          "sibling_id": 0.8715277777777778
+        },
+        "h12_mse_by_seed": {
+          "17": 0.46888233519469696,
+          "29": 0.48609083114812773,
+          "43": 0.46520736642802757
+        }
+      },
+      "random_pair": {
+        "marker_hit": null,
+        "h6": {
+          "mse": 0.38513482988087666,
+          "sibling_id": 0.3645833333333333
+        },
+        "h12": {
+          "mse": 0.7212202823203471,
+          "sibling_id": 0.3819444444444444
+        },
+        "h12_mse_by_seed": {
+          "17": 0.7224030531942844,
+          "29": 0.7071341133366028,
+          "43": 0.734123680430154
+        }
+      },
+      "pacc_full": {
+        "marker_hit": null,
+        "h6": {
+          "mse": 0.3944657219366895,
+          "sibling_id": 0.3333333333333333
+        },
+        "h12": {
+          "mse": 0.7442900431859825,
+          "sibling_id": 0.3333333333333333
+        },
+        "h12_mse_by_seed": {
+          "17": 0.7482886823515097,
+          "29": 0.7417382492373387,
+          "43": 0.7428431979690989
+        }
+      },
+      "fm_ijepa_published": {
+        "marker_hit": 0.0,
+        "h6": {
+          "mse": 0.39447277380774415,
+          "sibling_id": 0.3333333333333333
+        },
+        "h12": {
+          "mse": 0.7436408536094758,
+          "sibling_id": 0.3333333333333333
+        },
+        "h12_mse_by_seed": {
+          "17": 0.7477877605706453,
+          "29": 0.7413089123244087,
+          "43": 0.7418258879333735
+        }
+      },
+      "fm_dinov2_published": {
+        "marker_hit": 0.003472222222222222,
+        "h6": {
+          "mse": 0.39440968358475303,
+          "sibling_id": 0.3368055555555555
+        },
+        "h12": {
+          "mse": 0.7413259489047859,
+          "sibling_id": 0.3368055555555555
+        },
+        "h12_mse_by_seed": {
+          "17": 0.7400654951731364,
+          "29": 0.7403083676472306,
+          "43": 0.7436039838939905
+        }
+      },
+      "marker": {
+        "marker_hit": 1.0,
+        "h6": {
+          "mse": 0.3104453298470212,
+          "sibling_id": 0.7083333333333334
+        },
+        "h12": {
+          "mse": 0.47355362586677074,
+          "sibling_id": 0.861111111111111
+        },
+        "h12_mse_by_seed": {
+          "17": 0.4691310073249042,
+          "29": 0.4886446949094534,
+          "43": 0.46288517536595464
+        }
+      },
+      "pair_oracle": {
+        "marker_hit": 0.8819444444444444,
+        "h6": {
+          "mse": 0.27857546508312225,
+          "sibling_id": 0.6944444444444444
+        },
+        "h12": {
+          "mse": 0.3536722421542638,
+          "sibling_id": 0.954861111111111
+        },
+        "h12_mse_by_seed": {
+          "17": 0.34916336586078006,
+          "29": 0.3527443992594878,
+          "43": 0.3591089613425235
+        }
+      },
+      "pacc_teacher_full": {
+        "marker_hit": null,
+        "h6": {
+          "mse": 0.3183624524778376,
+          "sibling_id": 0.6805555555555556
+        },
+        "h12": {
+          "mse": 0.4875902347266674,
+          "sibling_id": 0.8611111111111112
+        },
+        "h12_mse_by_seed": {
+          "17": 0.4829228113715847,
+          "29": 0.49789230215052765,
+          "43": 0.48195559065788984
+        }
+      },
+      "pafu_teacher_top2": {
+        "marker_hit": 0.9548611111111112,
+        "h6": {
+          "mse": 0.31131103337328464,
+          "sibling_id": 0.6770833333333334
+        },
+        "h12": {
+          "mse": 0.4842920627755423,
+          "sibling_id": 0.8506944444444444
+        },
+        "h12_mse_by_seed": {
+          "17": 0.48978622335319716,
+          "29": 0.47630716270456713,
+          "43": 0.4867828022688627
+        }
+      },
+      "fm_ijepa_teacher_top2": {
+        "marker_hit": 0.0,
+        "h6": {
+          "mse": 0.3944193767124994,
+          "sibling_id": 0.3333333333333333
+        },
+        "h12": {
+          "mse": 0.7435481100239688,
+          "sibling_id": 0.3333333333333333
+        },
+        "h12_mse_by_seed": {
+          "17": 0.7471191290145119,
+          "29": 0.7407482502361139,
+          "43": 0.7427769508212805
+        }
+      },
+      "fm_dinov2_teacher_top2": {
+        "marker_hit": 0.0,
+        "h6": {
+          "mse": 0.39432813656619853,
+          "sibling_id": 0.3333333333333333
+        },
+        "h12": {
+          "mse": 0.7436133090199696,
+          "sibling_id": 0.3333333333333333
+        },
+        "h12_mse_by_seed": {
+          "17": 0.74736762419343,
+          "29": 0.7412201100960374,
+          "43": 0.7422521927704414
+        }
+      }
+    },
+    "v5b": {
+      "recent_only": {
+        "marker_hit": 0.0,
+        "h6": {
+          "mse": 0.43241703965597683,
+          "sibling_id": 0.3333333333333333
+        },
+        "h12": {
+          "mse": 0.8098150077793334,
+          "sibling_id": 0.3333333333333333
+        },
+        "h12_mse_by_seed": {
+          "17": 0.8120292769744992,
+          "29": 0.8064526210849484,
+          "43": 0.8109631252785524
+        }
+      },
+      "fifo": {
+        "marker_hit": 0.0,
+        "h6": {
+          "mse": 0.4324066346614725,
+          "sibling_id": 0.3333333333333333
+        },
+        "h12": {
+          "mse": 0.8102717926311824,
+          "sibling_id": 0.3333333333333333
+        },
+        "h12_mse_by_seed": {
+          "17": 0.8121902787437042,
+          "29": 0.8069676257049044,
+          "43": 0.8116574734449387
+        }
+      },
+      "first_frame": {
+        "marker_hit": null,
+        "h6": {
+          "mse": 0.43280262541439796,
+          "sibling_id": 0.3333333333333333
+        },
+        "h12": {
+          "mse": 0.8099174950685766,
+          "sibling_id": 0.3333333333333333
+        },
+        "h12_mse_by_seed": {
+          "17": 0.8124453419198593,
+          "29": 0.8059108154848218,
+          "43": 0.8113963278010488
+        }
+      },
+      "keep_first": {
+        "marker_hit": 0.0,
+        "h6": {
+          "mse": 0.43263425062307054,
+          "sibling_id": 0.3333333333333333
+        },
+        "h12": {
+          "mse": 0.810589358314044,
+          "sibling_id": 0.3333333333333333
+        },
+        "h12_mse_by_seed": {
+          "17": 0.8130568200722337,
+          "29": 0.8067452817534407,
+          "43": 0.8119659731164575
+        }
+      },
+      "random": {
+        "marker_hit": 0.0,
+        "h6": {
+          "mse": 0.43248105695885086,
+          "sibling_id": 0.3333333333333333
+        },
+        "h12": {
+          "mse": 0.810247321613133,
+          "sibling_id": 0.3368055555555555
+        },
+        "h12_mse_by_seed": {
+          "17": 0.8123950414980451,
+          "29": 0.8062783017133673,
+          "43": 0.8120686216279864
+        }
+      },
+      "temporal_buckets": {
+        "marker_hit": 0.0,
+        "h6": {
+          "mse": 0.43256441555503344,
+          "sibling_id": 0.3333333333333333
+        },
+        "h12": {
+          "mse": 0.8101541819050908,
+          "sibling_id": 0.3333333333333333
+        },
+        "h12_mse_by_seed": {
+          "17": 0.8125310074537992,
+          "29": 0.8066509937246641,
+          "43": 0.8112805445368091
+        }
+      },
+      "reservoir": {
+        "marker_hit": 0.1284722222222222,
+        "h6": {
+          "mse": 0.4219780396670103,
+          "sibling_id": 0.3680555555555555
+        },
+        "h12": {
+          "mse": 0.7637509031531712,
+          "sibling_id": 0.40625
+        },
+        "h12_mse_by_seed": {
+          "17": 0.7784210926232239,
+          "29": 0.746557893541952,
+          "43": 0.7662737232943376
+        }
+      },
+      "visual_diversity": {
+        "marker_hit": 0.9895833333333334,
+        "h6": {
+          "mse": 0.3300927101324002,
+          "sibling_id": 0.6805555555555556
+        },
+        "h12": {
+          "mse": 0.4974621658006476,
+          "sibling_id": 0.892361111111111
+        },
+        "h12_mse_by_seed": {
+          "17": 0.5072322110645473,
+          "29": 0.48396950339277583,
+          "43": 0.5011847829446197
+        }
+      },
+      "prediction_surprise": {
+        "marker_hit": 0.25,
+        "h6": {
+          "mse": 0.40445912624191904,
+          "sibling_id": 0.4270833333333333
+        },
+        "h12": {
+          "mse": 0.7535951618208653,
+          "sibling_id": 0.46875
+        },
+        "h12_mse_by_seed": {
+          "17": 0.7505057646582524,
+          "29": 0.7509787573168675,
+          "43": 0.7593009634874761
+        }
+      },
+      "aux_attention": {
+        "marker_hit": 0.78125,
+        "h6": {
+          "mse": 0.33937834534380174,
+          "sibling_id": 0.6736111111111112
+        },
+        "h12": {
+          "mse": 0.5443129126603404,
+          "sibling_id": 0.8020833333333334
+        },
+        "h12_mse_by_seed": {
+          "17": 0.5615039831027389,
+          "29": 0.5393342217430472,
+          "43": 0.5321005331352353
+        }
+      },
+      "weaver_sparse": {
+        "marker_hit": 0.0,
+        "h6": {
+          "mse": 0.4323876085691154,
+          "sibling_id": 0.3333333333333333
+        },
+        "h12": {
+          "mse": 0.8104771598138742,
+          "sibling_id": 0.3333333333333333
+        },
+        "h12_mse_by_seed": {
+          "17": 0.8122142149756352,
+          "29": 0.8071419295544425,
+          "43": 0.8120753349115452
+        }
+      },
+      "pafu_kv_aux": {
+        "marker_hit": 1.0,
+        "h6": {
+          "mse": 0.33123694158469635,
+          "sibling_id": 0.6944444444444444
+        },
+        "h12": {
+          "mse": 0.5033506110517515,
+          "sibling_id": 0.8923611111111112
+        },
+        "h12_mse_by_seed": {
+          "17": 0.5130489837999145,
+          "29": 0.4977450946656366,
+          "43": 0.4992577546897034
+        }
+      },
+      "pafu_kv_repo_aux": {
+        "marker_hit": 0.9930555555555556,
+        "h6": {
+          "mse": 0.3318570477163626,
+          "sibling_id": 0.7118055555555556
+        },
+        "h12": {
+          "mse": 0.5009742885207137,
+          "sibling_id": 0.8958333333333334
+        },
+        "h12_mse_by_seed": {
+          "17": 0.51013841945678,
+          "29": 0.5085535127048691,
+          "43": 0.4842309334004919
+        }
+      },
+      "pacc_recurrent": {
+        "marker_hit": null,
+        "h6": {
+          "mse": 0.43217679521896774,
+          "sibling_id": 0.3333333333333333
+        },
+        "h12": {
+          "mse": 0.8117760950699449,
+          "sibling_id": 0.3333333333333333
+        },
+        "h12_mse_by_seed": {
+          "17": 0.8133540498092771,
+          "29": 0.8081508738299211,
+          "43": 0.8138233615706364
+        }
+      },
+      "fm_ijepa_online": {
+        "marker_hit": 0.0,
+        "h6": {
+          "mse": 0.4324409529670245,
+          "sibling_id": 0.3333333333333333
+        },
+        "h12": {
+          "mse": 0.8102894159447815,
+          "sibling_id": 0.3333333333333333
+        },
+        "h12_mse_by_seed": {
+          "17": 0.8118807701393962,
+          "29": 0.8070475123822689,
+          "43": 0.8119399653126796
+        }
+      },
+      "fm_dinov2_online": {
+        "marker_hit": 0.0,
+        "h6": {
+          "mse": 0.4325021707142393,
+          "sibling_id": 0.3333333333333333
+        },
+        "h12": {
+          "mse": 0.8102918508359127,
+          "sibling_id": 0.3333333333333333
+        },
+        "h12_mse_by_seed": {
+          "17": 0.8121661075080434,
+          "29": 0.8071921157340208,
+          "43": 0.811517329265674
+        }
+      },
+      "full_history_imitation": {
+        "marker_hit": 0.9965277777777778,
+        "h6": {
+          "mse": 0.3294263133365247,
+          "sibling_id": 0.6979166666666666
+        },
+        "h12": {
+          "mse": 0.4909856924787164,
+          "sibling_id": 0.8993055555555556
+        },
+        "h12_mse_by_seed": {
+          "17": 0.5052030516477922,
+          "29": 0.4838262282622357,
+          "43": 0.48392779752612114
+        }
+      },
+      "deletion_cost": {
+        "marker_hit": 1.0,
+        "h6": {
+          "mse": 0.327771767301278,
+          "sibling_id": 0.6979166666666666
+        },
+        "h12": {
+          "mse": 0.5011452177746428,
+          "sibling_id": 0.8993055555555556
+        },
+        "h12_mse_by_seed": {
+          "17": 0.5117247407324612,
+          "29": 0.4942508707754314,
+          "43": 0.4974600418160359
+        }
+      },
+      "random_pair": {
+        "marker_hit": null,
+        "h6": {
+          "mse": 0.4213186289804677,
+          "sibling_id": 0.3819444444444444
+        },
+        "h12": {
+          "mse": 0.7865216158226961,
+          "sibling_id": 0.3923611111111111
+        },
+        "h12_mse_by_seed": {
+          "17": 0.7826989277576407,
+          "29": 0.7743705220830938,
+          "43": 0.8024953976273537
+        }
+      },
+      "pacc_full": {
+        "marker_hit": null,
+        "h6": {
+          "mse": 0.43203664084689486,
+          "sibling_id": 0.3333333333333333
+        },
+        "h12": {
+          "mse": 0.8104753481845061,
+          "sibling_id": 0.3333333333333333
+        },
+        "h12_mse_by_seed": {
+          "17": 0.8131661061197519,
+          "29": 0.8081109713142117,
+          "43": 0.8101489671195546
+        }
+      },
+      "fm_ijepa_published": {
+        "marker_hit": 0.0,
+        "h6": {
+          "mse": 0.4324040298557116,
+          "sibling_id": 0.3333333333333333
+        },
+        "h12": {
+          "mse": 0.8105232085411748,
+          "sibling_id": 0.3333333333333333
+        },
+        "h12_mse_by_seed": {
+          "17": 0.8121580264220635,
+          "29": 0.8072845370819172,
+          "43": 0.8121270621195436
+        }
+      },
+      "fm_dinov2_published": {
+        "marker_hit": 0.0,
+        "h6": {
+          "mse": 0.43258850493778783,
+          "sibling_id": 0.3333333333333333
+        },
+        "h12": {
+          "mse": 0.8104473781875439,
+          "sibling_id": 0.3333333333333333
+        },
+        "h12_mse_by_seed": {
+          "17": 0.8119611606622735,
+          "29": 0.8074481220295032,
+          "43": 0.8119328518708547
+        }
+      },
+      "marker": {
+        "marker_hit": 1.0,
+        "h6": {
+          "mse": 0.32908890758537584,
+          "sibling_id": 0.7256944444444444
+        },
+        "h12": {
+          "mse": 0.4990091807105475,
+          "sibling_id": 0.8958333333333334
+        },
+        "h12_mse_by_seed": {
+          "17": 0.5058145931301018,
+          "29": 0.4948533767213424,
+          "43": 0.49635957228019834
+        }
+      },
+      "pair_oracle": {
+        "marker_hit": 0.8819444444444444,
+        "h6": {
+          "mse": 0.31043418558935326,
+          "sibling_id": 0.7152777777777778
+        },
+        "h12": {
+          "mse": 0.4092098649901648,
+          "sibling_id": 0.9375
+        },
+        "h12_mse_by_seed": {
+          "17": 0.4148479139742752,
+          "29": 0.40664529784892994,
+          "43": 0.40613638314728934
+        }
+      },
+      "pacc_teacher_full": {
+        "marker_hit": null,
+        "h6": {
+          "mse": 0.3340873431621326,
+          "sibling_id": 0.7118055555555556
+        },
+        "h12": {
+          "mse": 0.5358033642276293,
+          "sibling_id": 0.888888888888889
+        },
+        "h12_mse_by_seed": {
+          "17": 0.5424122695500652,
+          "29": 0.525095316581428,
+          "43": 0.5399025065513948
+        }
+      },
+      "pafu_teacher_top2": {
+        "marker_hit": 0.9861111111111112,
+        "h6": {
+          "mse": 0.33147225585869616,
+          "sibling_id": 0.7083333333333334
+        },
+        "h12": {
+          "mse": 0.5053943845236467,
+          "sibling_id": 0.8854166666666666
+        },
+        "h12_mse_by_seed": {
+          "17": 0.5158790818726023,
+          "29": 0.5119915944524109,
+          "43": 0.48831247724592686
+        }
+      },
+      "fm_ijepa_teacher_top2": {
+        "marker_hit": 0.0,
+        "h6": {
+          "mse": 0.43239809862441486,
+          "sibling_id": 0.3333333333333333
+        },
+        "h12": {
+          "mse": 0.8105110829282138,
+          "sibling_id": 0.3333333333333333
+        },
+        "h12_mse_by_seed": {
+          "17": 0.812483198630313,
+          "29": 0.8071254165843129,
+          "43": 0.8119246335700154
+        }
+      },
+      "fm_dinov2_teacher_top2": {
+        "marker_hit": 0.0,
+        "h6": {
+          "mse": 0.4325384441245761,
+          "sibling_id": 0.3333333333333333
+        },
+        "h12": {
+          "mse": 0.8104663234617975,
+          "sibling_id": 0.3368055555555556
+        },
+        "h12_mse_by_seed": {
+          "17": 0.8119861669838428,
+          "29": 0.8077059782420596,
+          "43": 0.8117068251594901
+        }
+      }
+    }
+  },
+  "pending": [],
+  "provenance": {
+    "v5c": {
+      "17": {
+        "predictor_sha256": "622164e7bb50d3150ad852d8ead29850f7ca2d9c029e16c33bd67636d50a5147",
+        "jobs": {
+          "controls": "245755",
+          "aux_attention": "245737",
+          "fm_dinov2_online": "25632342",
+          "fm_dinov2_published": "25632381",
+          "fm_dinov2_teacher_top2": "245818",
+          "fm_ijepa_online": "245766",
+          "fm_ijepa_published": "245766",
+          "fm_ijepa_teacher_top2": "245705",
+          "full_history_imitation": "26226421",
+          "keep_first": "245705",
+          "pacc_full": "245722",
+          "pacc_recurrent": "245723",
+          "pacc_teacher_full": "245705",
+          "pafu_kv_aux": "245737",
+          "pafu_kv_repo_aux": "245737",
+          "pafu_teacher_top2": "245737",
+          "prediction_surprise": "245705",
+          "weaver_sparse": "25688320"
+        },
+        "execution": {
+          "aux_attention": {
+            "slurm_job": "245737",
+            "device": "cpu",
+            "torch": "2.6.0+cu124",
+            "numpy": "1.26.3",
+            "cluster": "Empire"
+          },
+          "controls": {
+            "slurm_job": "245755",
+            "device": "cpu",
+            "torch": "2.6.0+cu124",
+            "numpy": "1.26.3",
+            "cluster": "Empire"
+          },
+          "fm_dinov2_online": {
+            "slurm_job": "25632342",
+            "slurm_array": "25632114",
+            "slurm_array_task": "0",
+            "device": "cuda",
+            "torch": "2.5.1+cu121",
+            "numpy": "1.26.4",
+            "python": "3.11.18",
+            "cuda": "12.1",
+            "gpu": "NVIDIA H200",
+            "cluster": "Torch"
+          },
+          "fm_dinov2_published": {
+            "slurm_job": "25632381",
+            "slurm_array": "25632114",
+            "slurm_array_task": "1",
+            "device": "cuda",
+            "torch": "2.5.1+cu121",
+            "numpy": "1.26.4",
+            "python": "3.11.18",
+            "cuda": "12.1",
+            "gpu": "NVIDIA L40S",
+            "cluster": "Torch"
+          },
+          "fm_dinov2_teacher_top2": {
+            "slurm_job": "245818",
+            "device": "cpu",
+            "torch": "2.6.0+cu124",
+            "numpy": "1.26.3",
+            "cluster": "Empire"
+          },
+          "fm_ijepa_online": {
+            "slurm_job": "245766",
+            "device": "cuda",
+            "torch": "2.11.0+cu130",
+            "numpy": "1.26.4",
+            "cluster": "Empire"
+          },
+          "fm_ijepa_published": {
+            "slurm_job": "245766",
+            "device": "cuda",
+            "torch": "2.11.0+cu130",
+            "numpy": "1.26.4",
+            "cluster": "Empire"
+          },
+          "fm_ijepa_teacher_top2": {
+            "slurm_job": "245705",
+            "device": "cpu",
+            "torch": "2.6.0+cu124",
+            "numpy": "1.26.3",
+            "cluster": "Empire"
+          },
+          "full_history_imitation": {
+            "slurm_job": "26226421",
+            "slurm_array": "26225439",
+            "slurm_array_task": "0",
+            "device": "cpu",
+            "torch": "2.5.1+cu121",
+            "numpy": "1.26.4",
+            "python": "3.11.18",
+            "cluster": "torch"
+          },
+          "keep_first": {
+            "slurm_job": "245705",
+            "device": "cpu",
+            "torch": "2.6.0+cu124",
+            "numpy": "1.26.3",
+            "cluster": "Empire"
+          },
+          "pacc_full": {
+            "slurm_job": "245722",
+            "device": "cuda",
+            "torch": "2.11.0+cu130",
+            "numpy": "1.26.4",
+            "cluster": "Empire"
+          },
+          "pacc_recurrent": {
+            "slurm_job": "245723",
+            "device": "cuda",
+            "torch": "2.11.0+cu130",
+            "numpy": "1.26.4",
+            "cluster": "Empire"
+          },
+          "pacc_teacher_full": {
+            "slurm_job": "245705",
+            "device": "cpu",
+            "torch": "2.6.0+cu124",
+            "numpy": "1.26.3",
+            "cluster": "Empire"
+          },
+          "pafu_kv_aux": {
+            "slurm_job": "245737",
+            "device": "cpu",
+            "torch": "2.6.0+cu124",
+            "numpy": "1.26.3",
+            "cluster": "Empire"
+          },
+          "pafu_kv_repo_aux": {
+            "slurm_job": "245737",
+            "device": "cpu",
+            "torch": "2.6.0+cu124",
+            "numpy": "1.26.3",
+            "cluster": "Empire"
+          },
+          "pafu_teacher_top2": {
+            "slurm_job": "245737",
+            "device": "cpu",
+            "torch": "2.6.0+cu124",
+            "numpy": "1.26.3",
+            "cluster": "Empire"
+          },
+          "prediction_surprise": {
+            "slurm_job": "245705",
+            "device": "cpu",
+            "torch": "2.6.0+cu124",
+            "numpy": "1.26.3",
+            "cluster": "Empire"
+          },
+          "weaver_sparse": {
+            "slurm_job": "25688320",
+            "slurm_array": "25688319",
+            "slurm_array_task": "0",
+            "slurm_restart_count": 0,
+            "device": "cpu",
+            "torch": "2.5.1+cu121",
+            "numpy": "1.26.4",
+            "python": "3.11.18",
+            "cuda": "12.1",
+            "cluster": "Torch"
+          }
+        }
+      },
+      "29": {
+        "predictor_sha256": "23ce73f2ab8e56e9da0e5589fda36e54dedc4e31e98e6820043a5c2ae7cc3c57",
+        "jobs": {
+          "controls": "245756",
+          "aux_attention": "245738",
+          "fm_dinov2_online": "25632382",
+          "fm_dinov2_published": "25632383",
+          "fm_dinov2_teacher_top2": "245819",
+          "fm_ijepa_online": "245767",
+          "fm_ijepa_published": "245767",
+          "fm_ijepa_teacher_top2": "245706",
+          "full_history_imitation": "26226422",
+          "keep_first": "245706",
+          "pacc_full": "245722",
+          "pacc_recurrent": "245723",
+          "pacc_teacher_full": "245706",
+          "pafu_kv_aux": "245738",
+          "pafu_kv_repo_aux": "245738",
+          "pafu_teacher_top2": "245738",
+          "prediction_surprise": "245706",
+          "weaver_sparse": "25688321"
+        },
+        "execution": {
+          "aux_attention": {
+            "slurm_job": "245738",
+            "device": "cpu",
+            "torch": "2.6.0+cu124",
+            "numpy": "1.26.3",
+            "cluster": "Empire"
+          },
+          "controls": {
+            "slurm_job": "245756",
+            "device": "cpu",
+            "torch": "2.6.0+cu124",
+            "numpy": "1.26.3",
+            "cluster": "Empire"
+          },
+          "fm_dinov2_online": {
+            "slurm_job": "25632382",
+            "slurm_array": "25632114",
+            "slurm_array_task": "2",
+            "device": "cuda",
+            "torch": "2.5.1+cu121",
+            "numpy": "1.26.4",
+            "python": "3.11.18",
+            "cuda": "12.1",
+            "gpu": "NVIDIA L40S",
+            "cluster": "Torch"
+          },
+          "fm_dinov2_published": {
+            "slurm_job": "25632383",
+            "slurm_array": "25632114",
+            "slurm_array_task": "3",
+            "device": "cuda",
+            "torch": "2.5.1+cu121",
+            "numpy": "1.26.4",
+            "python": "3.11.18",
+            "cuda": "12.1",
+            "gpu": "NVIDIA L40S",
+            "cluster": "Torch"
+          },
+          "fm_dinov2_teacher_top2": {
+            "slurm_job": "245819",
+            "device": "cpu",
+            "torch": "2.6.0+cu124",
+            "numpy": "1.26.3",
+            "cluster": "Empire"
+          },
+          "fm_ijepa_online": {
+            "slurm_job": "245767",
+            "device": "cuda",
+            "torch": "2.11.0+cu130",
+            "numpy": "1.26.4",
+            "cluster": "Empire"
+          },
+          "fm_ijepa_published": {
+            "slurm_job": "245767",
+            "device": "cuda",
+            "torch": "2.11.0+cu130",
+            "numpy": "1.26.4",
+            "cluster": "Empire"
+          },
+          "fm_ijepa_teacher_top2": {
+            "slurm_job": "245706",
+            "device": "cpu",
+            "torch": "2.6.0+cu124",
+            "numpy": "1.26.3",
+            "cluster": "Empire"
+          },
+          "full_history_imitation": {
+            "slurm_job": "26226422",
+            "slurm_array": "26225439",
+            "slurm_array_task": "1",
+            "device": "cpu",
+            "torch": "2.5.1+cu121",
+            "numpy": "1.26.4",
+            "python": "3.11.18",
+            "cluster": "torch"
+          },
+          "keep_first": {
+            "slurm_job": "245706",
+            "device": "cpu",
+            "torch": "2.6.0+cu124",
+            "numpy": "1.26.3",
+            "cluster": "Empire"
+          },
+          "pacc_full": {
+            "slurm_job": "245722",
+            "device": "cuda",
+            "torch": "2.11.0+cu130",
+            "numpy": "1.26.4",
+            "cluster": "Empire"
+          },
+          "pacc_recurrent": {
+            "slurm_job": "245723",
+            "device": "cuda",
+            "torch": "2.11.0+cu130",
+            "numpy": "1.26.4",
+            "cluster": "Empire"
+          },
+          "pacc_teacher_full": {
+            "slurm_job": "245706",
+            "device": "cpu",
+            "torch": "2.6.0+cu124",
+            "numpy": "1.26.3",
+            "cluster": "Empire"
+          },
+          "pafu_kv_aux": {
+            "slurm_job": "245738",
+            "device": "cpu",
+            "torch": "2.6.0+cu124",
+            "numpy": "1.26.3",
+            "cluster": "Empire"
+          },
+          "pafu_kv_repo_aux": {
+            "slurm_job": "245738",
+            "device": "cpu",
+            "torch": "2.6.0+cu124",
+            "numpy": "1.26.3",
+            "cluster": "Empire"
+          },
+          "pafu_teacher_top2": {
+            "slurm_job": "245738",
+            "device": "cpu",
+            "torch": "2.6.0+cu124",
+            "numpy": "1.26.3",
+            "cluster": "Empire"
+          },
+          "prediction_surprise": {
+            "slurm_job": "245706",
+            "device": "cpu",
+            "torch": "2.6.0+cu124",
+            "numpy": "1.26.3",
+            "cluster": "Empire"
+          },
+          "weaver_sparse": {
+            "slurm_job": "25688321",
+            "slurm_array": "25688319",
+            "slurm_array_task": "1",
+            "slurm_restart_count": 0,
+            "device": "cpu",
+            "torch": "2.5.1+cu121",
+            "numpy": "1.26.4",
+            "python": "3.11.18",
+            "cuda": "12.1",
+            "cluster": "Torch"
+          }
+        }
+      },
+      "43": {
+        "predictor_sha256": "9b792ed9c32b4d39b2e18a60a368ff3d29c2600a9bb99f997e0d6c3c0705f4b6",
+        "jobs": {
+          "controls": "245753",
+          "aux_attention": "245721",
+          "fm_dinov2_online": "25632384",
+          "fm_dinov2_published": "25632114",
+          "fm_dinov2_teacher_top2": "245813",
+          "fm_ijepa_online": "25632101",
+          "fm_ijepa_published": "25632094",
+          "fm_ijepa_teacher_top2": "245687",
+          "full_history_imitation": "26226423",
+          "keep_first": "245687",
+          "pacc_full": "245722",
+          "pacc_recurrent": "245723",
+          "pacc_teacher_full": "245687",
+          "pafu_kv_aux": "245721",
+          "pafu_kv_repo_aux": "245721",
+          "pafu_teacher_top2": "245721",
+          "prediction_surprise": "245687",
+          "weaver_sparse": "25688322"
+        },
+        "execution": {
+          "aux_attention": {
+            "slurm_job": "245721",
+            "device": "cpu",
+            "torch": "2.6.0+cu124",
+            "numpy": "1.26.3",
+            "cluster": "Empire"
+          },
+          "controls": {
+            "slurm_job": "245753",
+            "device": "cpu",
+            "torch": "2.6.0+cu124",
+            "numpy": "1.26.3",
+            "cluster": "Empire"
+          },
+          "fm_dinov2_online": {
+            "slurm_job": "25632384",
+            "slurm_array": "25632114",
+            "slurm_array_task": "4",
+            "device": "cuda",
+            "torch": "2.5.1+cu121",
+            "numpy": "1.26.4",
+            "python": "3.11.18",
+            "cuda": "12.1",
+            "gpu": "NVIDIA L40S",
+            "cluster": "Torch"
+          },
+          "fm_dinov2_published": {
+            "slurm_job": "25632114",
+            "slurm_array": "25632114",
+            "slurm_array_task": "5",
+            "slurm_restart_count": 1,
+            "device": "cuda",
+            "torch": "2.5.1+cu121",
+            "numpy": "1.26.4",
+            "python": "3.11.18",
+            "cuda": "12.1",
+            "gpu": "NVIDIA L40S",
+            "cluster": "Torch"
+          },
+          "fm_dinov2_teacher_top2": {
+            "slurm_job": "245813",
+            "device": "cpu",
+            "torch": "2.6.0+cu124",
+            "numpy": "1.26.3",
+            "cluster": "Empire"
+          },
+          "fm_ijepa_online": {
+            "slurm_job": "25632101",
+            "slurm_array": "25632094",
+            "slurm_array_task": "0",
+            "slurm_restart_count": 1,
+            "device": "cuda",
+            "torch": "2.5.1+cu121",
+            "numpy": "1.26.4",
+            "python": "3.11.18",
+            "cuda": "12.1",
+            "gpu": "NVIDIA L40S",
+            "cluster": "Torch"
+          },
+          "fm_ijepa_published": {
+            "slurm_job": "25632094",
+            "slurm_array": "25632094",
+            "slurm_array_task": "1",
+            "slurm_restart_count": 1,
+            "device": "cuda",
+            "torch": "2.5.1+cu121",
+            "numpy": "1.26.4",
+            "python": "3.11.18",
+            "cuda": "12.1",
+            "gpu": "NVIDIA L40S",
+            "cluster": "Torch"
+          },
+          "fm_ijepa_teacher_top2": {
+            "slurm_job": "245687",
+            "device": "cpu",
+            "torch": "2.6.0+cu124",
+            "numpy": "1.26.3",
+            "cluster": "Empire"
+          },
+          "full_history_imitation": {
+            "slurm_job": "26226423",
+            "slurm_array": "26225439",
+            "slurm_array_task": "2",
+            "device": "cpu",
+            "torch": "2.5.1+cu121",
+            "numpy": "1.26.4",
+            "python": "3.11.18",
+            "cluster": "torch"
+          },
+          "keep_first": {
+            "slurm_job": "245687",
+            "device": "cpu",
+            "torch": "2.6.0+cu124",
+            "numpy": "1.26.3",
+            "cluster": "Empire"
+          },
+          "pacc_full": {
+            "slurm_job": "245722",
+            "device": "cuda",
+            "torch": "2.11.0+cu130",
+            "numpy": "1.26.4",
+            "cluster": "Empire"
+          },
+          "pacc_recurrent": {
+            "slurm_job": "245723",
+            "device": "cuda",
+            "torch": "2.11.0+cu130",
+            "numpy": "1.26.4",
+            "cluster": "Empire"
+          },
+          "pacc_teacher_full": {
+            "slurm_job": "245687",
+            "device": "cpu",
+            "torch": "2.6.0+cu124",
+            "numpy": "1.26.3",
+            "cluster": "Empire"
+          },
+          "pafu_kv_aux": {
+            "slurm_job": "245721",
+            "device": "cpu",
+            "torch": "2.6.0+cu124",
+            "numpy": "1.26.3",
+            "cluster": "Empire"
+          },
+          "pafu_kv_repo_aux": {
+            "slurm_job": "245721",
+            "device": "cpu",
+            "torch": "2.6.0+cu124",
+            "numpy": "1.26.3",
+            "cluster": "Empire"
+          },
+          "pafu_teacher_top2": {
+            "slurm_job": "245721",
+            "device": "cpu",
+            "torch": "2.6.0+cu124",
+            "numpy": "1.26.3",
+            "cluster": "Empire"
+          },
+          "prediction_surprise": {
+            "slurm_job": "245687",
+            "device": "cpu",
+            "torch": "2.6.0+cu124",
+            "numpy": "1.26.3",
+            "cluster": "Empire"
+          },
+          "weaver_sparse": {
+            "slurm_job": "25688322",
+            "slurm_array": "25688319",
+            "slurm_array_task": "2",
+            "slurm_restart_count": 0,
+            "device": "cpu",
+            "torch": "2.5.1+cu121",
+            "numpy": "1.26.4",
+            "python": "3.11.18",
+            "cuda": "12.1",
+            "cluster": "Torch"
+          }
+        }
+      }
+    },
+    "v5b": {
+      "17": {
+        "predictor_sha256": "9d176eca434e45d47ebb3129b9c8f145f102f8d9e55a49f3873b75961e9ece14",
+        "jobs": {
+          "controls": "245757",
+          "aux_attention": "245739",
+          "fm_dinov2_online": "25631900",
+          "fm_dinov2_published": "25632333",
+          "fm_dinov2_teacher_top2": "245820",
+          "fm_ijepa_online": "25632385",
+          "fm_ijepa_published": "25632386",
+          "fm_ijepa_teacher_top2": "245701",
+          "full_history_imitation": "26226827",
+          "keep_first": "245701",
+          "pacc_full": "245729",
+          "pacc_recurrent": "245730",
+          "pacc_teacher_full": "245701",
+          "pafu_kv_aux": "245739",
+          "pafu_kv_repo_aux": "245739",
+          "pafu_teacher_top2": "245739",
+          "prediction_surprise": "245701",
+          "weaver_sparse": "25688323"
+        },
+        "execution": {
+          "aux_attention": {
+            "slurm_job": "245739",
+            "device": "cpu",
+            "torch": "2.6.0+cu124",
+            "numpy": "1.26.3",
+            "cluster": "Empire"
+          },
+          "controls": {
+            "slurm_job": "245757",
+            "device": "cpu",
+            "torch": "2.6.0+cu124",
+            "numpy": "1.26.3",
+            "cluster": "Empire"
+          },
+          "fm_dinov2_online": {
+            "slurm_job": "25631900",
+            "slurm_array": "25631795",
+            "slurm_array_task": "0",
+            "device": "cuda",
+            "torch": "2.5.1+cu121",
+            "numpy": "1.26.4",
+            "python": "3.11.18",
+            "cuda": "12.1",
+            "gpu": "NVIDIA H200",
+            "cluster": "Torch"
+          },
+          "fm_dinov2_published": {
+            "slurm_job": "25632333",
+            "slurm_array": "25631795",
+            "slurm_array_task": "1",
+            "device": "cuda",
+            "torch": "2.5.1+cu121",
+            "numpy": "1.26.4",
+            "python": "3.11.18",
+            "cuda": "12.1",
+            "gpu": "NVIDIA H200",
+            "cluster": "Torch"
+          },
+          "fm_dinov2_teacher_top2": {
+            "slurm_job": "245820",
+            "device": "cpu",
+            "torch": "2.6.0+cu124",
+            "numpy": "1.26.3",
+            "cluster": "Empire"
+          },
+          "fm_ijepa_online": {
+            "slurm_job": "25632385",
+            "slurm_array": "25632331",
+            "slurm_array_task": "0",
+            "device": "cuda",
+            "torch": "2.5.1+cu121",
+            "numpy": "1.26.4",
+            "python": "3.11.18",
+            "cuda": "12.1",
+            "gpu": "NVIDIA L40S",
+            "cluster": "Torch"
+          },
+          "fm_ijepa_published": {
+            "slurm_job": "25632386",
+            "slurm_array": "25632331",
+            "slurm_array_task": "1",
+            "device": "cuda",
+            "torch": "2.5.1+cu121",
+            "numpy": "1.26.4",
+            "python": "3.11.18",
+            "cuda": "12.1",
+            "gpu": "NVIDIA L40S",
+            "cluster": "Torch"
+          },
+          "fm_ijepa_teacher_top2": {
+            "slurm_job": "245701",
+            "device": "cpu",
+            "torch": "2.6.0+cu124",
+            "numpy": "1.26.3",
+            "cluster": "Empire"
+          },
+          "full_history_imitation": {
+            "slurm_job": "26226827",
+            "slurm_array": "26225439",
+            "slurm_array_task": "3",
+            "device": "cpu",
+            "torch": "2.5.1+cu121",
+            "numpy": "1.26.4",
+            "python": "3.11.18",
+            "cluster": "torch"
+          },
+          "keep_first": {
+            "slurm_job": "245701",
+            "device": "cpu",
+            "torch": "2.6.0+cu124",
+            "numpy": "1.26.3",
+            "cluster": "Empire"
+          },
+          "pacc_full": {
+            "slurm_job": "245729",
+            "device": "cuda",
+            "torch": "2.11.0+cu130",
+            "numpy": "1.26.4",
+            "cluster": "Empire"
+          },
+          "pacc_recurrent": {
+            "slurm_job": "245730",
+            "device": "cuda",
+            "torch": "2.11.0+cu130",
+            "numpy": "1.26.4",
+            "cluster": "Empire"
+          },
+          "pacc_teacher_full": {
+            "slurm_job": "245701",
+            "device": "cpu",
+            "torch": "2.6.0+cu124",
+            "numpy": "1.26.3",
+            "cluster": "Empire"
+          },
+          "pafu_kv_aux": {
+            "slurm_job": "245739",
+            "device": "cpu",
+            "torch": "2.6.0+cu124",
+            "numpy": "1.26.3",
+            "cluster": "Empire"
+          },
+          "pafu_kv_repo_aux": {
+            "slurm_job": "245739",
+            "device": "cpu",
+            "torch": "2.6.0+cu124",
+            "numpy": "1.26.3",
+            "cluster": "Empire"
+          },
+          "pafu_teacher_top2": {
+            "slurm_job": "245739",
+            "device": "cpu",
+            "torch": "2.6.0+cu124",
+            "numpy": "1.26.3",
+            "cluster": "Empire"
+          },
+          "prediction_surprise": {
+            "slurm_job": "245701",
+            "device": "cpu",
+            "torch": "2.6.0+cu124",
+            "numpy": "1.26.3",
+            "cluster": "Empire"
+          },
+          "weaver_sparse": {
+            "slurm_job": "25688323",
+            "slurm_array": "25688319",
+            "slurm_array_task": "3",
+            "slurm_restart_count": 0,
+            "device": "cpu",
+            "torch": "2.5.1+cu121",
+            "numpy": "1.26.4",
+            "python": "3.11.18",
+            "cuda": "12.1",
+            "cluster": "Torch"
+          }
+        }
+      },
+      "29": {
+        "predictor_sha256": "b2704af89267070fe45e9edfffe25bb8916b03aa76f38fcdc2d46a1f61e8819e",
+        "jobs": {
+          "controls": "245758",
+          "aux_attention": "245740",
+          "fm_dinov2_online": "25635040",
+          "fm_dinov2_published": "25635041",
+          "fm_dinov2_teacher_top2": "245821",
+          "fm_ijepa_online": "25632387",
+          "fm_ijepa_published": "25632388",
+          "fm_ijepa_teacher_top2": "245702",
+          "full_history_imitation": "26226828",
+          "keep_first": "245702",
+          "pacc_full": "245729",
+          "pacc_recurrent": "245730",
+          "pacc_teacher_full": "245702",
+          "pafu_kv_aux": "245740",
+          "pafu_kv_repo_aux": "245740",
+          "pafu_teacher_top2": "245740",
+          "prediction_surprise": "245702",
+          "weaver_sparse": "25688324"
+        },
+        "execution": {
+          "aux_attention": {
+            "slurm_job": "245740",
+            "device": "cpu",
+            "torch": "2.6.0+cu124",
+            "numpy": "1.26.3",
+            "cluster": "Empire"
+          },
+          "controls": {
+            "slurm_job": "245758",
+            "device": "cpu",
+            "torch": "2.6.0+cu124",
+            "numpy": "1.26.3",
+            "cluster": "Empire"
+          },
+          "fm_dinov2_online": {
+            "slurm_job": "25635040",
+            "slurm_array": "25632390",
+            "slurm_array_task": "2",
+            "slurm_restart_count": 0,
+            "device": "cuda",
+            "torch": "2.5.1+cu121",
+            "numpy": "1.26.4",
+            "python": "3.11.18",
+            "cuda": "12.1",
+            "gpu": "NVIDIA L40S",
+            "cluster": "Torch"
+          },
+          "fm_dinov2_published": {
+            "slurm_job": "25635041",
+            "slurm_array": "25632390",
+            "slurm_array_task": "3",
+            "slurm_restart_count": 0,
+            "device": "cuda",
+            "torch": "2.5.1+cu121",
+            "numpy": "1.26.4",
+            "python": "3.11.18",
+            "cuda": "12.1",
+            "gpu": "NVIDIA L40S",
+            "cluster": "Torch"
+          },
+          "fm_dinov2_teacher_top2": {
+            "slurm_job": "245821",
+            "device": "cpu",
+            "torch": "2.6.0+cu124",
+            "numpy": "1.26.3",
+            "cluster": "Empire"
+          },
+          "fm_ijepa_online": {
+            "slurm_job": "25632387",
+            "slurm_array": "25632331",
+            "slurm_array_task": "2",
+            "slurm_restart_count": 1,
+            "device": "cuda",
+            "torch": "2.5.1+cu121",
+            "numpy": "1.26.4",
+            "python": "3.11.18",
+            "cuda": "12.1",
+            "gpu": "NVIDIA L40S",
+            "cluster": "Torch"
+          },
+          "fm_ijepa_published": {
+            "slurm_job": "25632388",
+            "slurm_array": "25632331",
+            "slurm_array_task": "3",
+            "slurm_restart_count": 1,
+            "device": "cuda",
+            "torch": "2.5.1+cu121",
+            "numpy": "1.26.4",
+            "python": "3.11.18",
+            "cuda": "12.1",
+            "gpu": "NVIDIA H200",
+            "cluster": "Torch"
+          },
+          "fm_ijepa_teacher_top2": {
+            "slurm_job": "245702",
+            "device": "cpu",
+            "torch": "2.6.0+cu124",
+            "numpy": "1.26.3",
+            "cluster": "Empire"
+          },
+          "full_history_imitation": {
+            "slurm_job": "26226828",
+            "slurm_array": "26225439",
+            "slurm_array_task": "4",
+            "device": "cpu",
+            "torch": "2.5.1+cu121",
+            "numpy": "1.26.4",
+            "python": "3.11.18",
+            "cluster": "torch"
+          },
+          "keep_first": {
+            "slurm_job": "245702",
+            "device": "cpu",
+            "torch": "2.6.0+cu124",
+            "numpy": "1.26.3",
+            "cluster": "Empire"
+          },
+          "pacc_full": {
+            "slurm_job": "245729",
+            "device": "cuda",
+            "torch": "2.11.0+cu130",
+            "numpy": "1.26.4",
+            "cluster": "Empire"
+          },
+          "pacc_recurrent": {
+            "slurm_job": "245730",
+            "device": "cuda",
+            "torch": "2.11.0+cu130",
+            "numpy": "1.26.4",
+            "cluster": "Empire"
+          },
+          "pacc_teacher_full": {
+            "slurm_job": "245702",
+            "device": "cpu",
+            "torch": "2.6.0+cu124",
+            "numpy": "1.26.3",
+            "cluster": "Empire"
+          },
+          "pafu_kv_aux": {
+            "slurm_job": "245740",
+            "device": "cpu",
+            "torch": "2.6.0+cu124",
+            "numpy": "1.26.3",
+            "cluster": "Empire"
+          },
+          "pafu_kv_repo_aux": {
+            "slurm_job": "245740",
+            "device": "cpu",
+            "torch": "2.6.0+cu124",
+            "numpy": "1.26.3",
+            "cluster": "Empire"
+          },
+          "pafu_teacher_top2": {
+            "slurm_job": "245740",
+            "device": "cpu",
+            "torch": "2.6.0+cu124",
+            "numpy": "1.26.3",
+            "cluster": "Empire"
+          },
+          "prediction_surprise": {
+            "slurm_job": "245702",
+            "device": "cpu",
+            "torch": "2.6.0+cu124",
+            "numpy": "1.26.3",
+            "cluster": "Empire"
+          },
+          "weaver_sparse": {
+            "slurm_job": "25688324",
+            "slurm_array": "25688319",
+            "slurm_array_task": "4",
+            "slurm_restart_count": 0,
+            "device": "cpu",
+            "torch": "2.5.1+cu121",
+            "numpy": "1.26.4",
+            "python": "3.11.18",
+            "cuda": "12.1",
+            "cluster": "Torch"
+          }
+        }
+      },
+      "43": {
+        "predictor_sha256": "f446a45d48e3ead8dc99484ef0a7ba56338a7e6954d3c562411c80ba4dc374d0",
+        "jobs": {
+          "controls": "245754",
+          "aux_attention": "245728",
+          "fm_dinov2_online": "25635072",
+          "fm_dinov2_published": "25632390",
+          "fm_dinov2_teacher_top2": "245814",
+          "fm_ijepa_online": "25632389",
+          "fm_ijepa_published": "25632331",
+          "fm_ijepa_teacher_top2": "245693",
+          "full_history_imitation": "26225439",
+          "keep_first": "245693",
+          "pacc_full": "245729",
+          "pacc_recurrent": "245730",
+          "pacc_teacher_full": "245693",
+          "pafu_kv_aux": "245728",
+          "pafu_kv_repo_aux": "245728",
+          "pafu_teacher_top2": "245728",
+          "prediction_surprise": "245693",
+          "weaver_sparse": "25688319"
+        },
+        "execution": {
+          "aux_attention": {
+            "slurm_job": "245728",
+            "device": "cpu",
+            "torch": "2.6.0+cu124",
+            "numpy": "1.26.3",
+            "cluster": "Empire"
+          },
+          "controls": {
+            "slurm_job": "245754",
+            "device": "cpu",
+            "torch": "2.6.0+cu124",
+            "numpy": "1.26.3",
+            "cluster": "Empire"
+          },
+          "fm_dinov2_online": {
+            "slurm_job": "25635072",
+            "slurm_array": "25632390",
+            "slurm_array_task": "4",
+            "slurm_restart_count": 0,
+            "device": "cuda",
+            "torch": "2.5.1+cu121",
+            "numpy": "1.26.4",
+            "python": "3.11.18",
+            "cuda": "12.1",
+            "gpu": "NVIDIA L40S",
+            "cluster": "Torch"
+          },
+          "fm_dinov2_published": {
+            "slurm_job": "25632390",
+            "slurm_array": "25632390",
+            "slurm_array_task": "5",
+            "slurm_restart_count": 0,
+            "device": "cuda",
+            "torch": "2.5.1+cu121",
+            "numpy": "1.26.4",
+            "python": "3.11.18",
+            "cuda": "12.1",
+            "gpu": "NVIDIA L40S",
+            "cluster": "Torch"
+          },
+          "fm_dinov2_teacher_top2": {
+            "slurm_job": "245814",
+            "device": "cpu",
+            "torch": "2.6.0+cu124",
+            "numpy": "1.26.3",
+            "cluster": "Empire"
+          },
+          "fm_ijepa_online": {
+            "slurm_job": "25632389",
+            "slurm_array": "25632331",
+            "slurm_array_task": "4",
+            "device": "cuda",
+            "torch": "2.5.1+cu121",
+            "numpy": "1.26.4",
+            "python": "3.11.18",
+            "cuda": "12.1",
+            "gpu": "NVIDIA H200",
+            "cluster": "Torch"
+          },
+          "fm_ijepa_published": {
+            "slurm_job": "25632331",
+            "slurm_array": "25632331",
+            "slurm_array_task": "5",
+            "device": "cuda",
+            "torch": "2.5.1+cu121",
+            "numpy": "1.26.4",
+            "python": "3.11.18",
+            "cuda": "12.1",
+            "gpu": "NVIDIA L40S",
+            "cluster": "Torch"
+          },
+          "fm_ijepa_teacher_top2": {
+            "slurm_job": "245693",
+            "device": "cpu",
+            "torch": "2.6.0+cu124",
+            "numpy": "1.26.3",
+            "cluster": "Empire"
+          },
+          "full_history_imitation": {
+            "slurm_job": "26225439",
+            "slurm_array": "26225439",
+            "slurm_array_task": "5",
+            "device": "cpu",
+            "torch": "2.5.1+cu121",
+            "numpy": "1.26.4",
+            "python": "3.11.18",
+            "cluster": "torch"
+          },
+          "keep_first": {
+            "slurm_job": "245693",
+            "device": "cpu",
+            "torch": "2.6.0+cu124",
+            "numpy": "1.26.3",
+            "cluster": "Empire"
+          },
+          "pacc_full": {
+            "slurm_job": "245729",
+            "device": "cuda",
+            "torch": "2.11.0+cu130",
+            "numpy": "1.26.4",
+            "cluster": "Empire"
+          },
+          "pacc_recurrent": {
+            "slurm_job": "245730",
+            "device": "cuda",
+            "torch": "2.11.0+cu130",
+            "numpy": "1.26.4",
+            "cluster": "Empire"
+          },
+          "pacc_teacher_full": {
+            "slurm_job": "245693",
+            "device": "cpu",
+            "torch": "2.6.0+cu124",
+            "numpy": "1.26.3",
+            "cluster": "Empire"
+          },
+          "pafu_kv_aux": {
+            "slurm_job": "245728",
+            "device": "cpu",
+            "torch": "2.6.0+cu124",
+            "numpy": "1.26.3",
+            "cluster": "Empire"
+          },
+          "pafu_kv_repo_aux": {
+            "slurm_job": "245728",
+            "device": "cpu",
+            "torch": "2.6.0+cu124",
+            "numpy": "1.26.3",
+            "cluster": "Empire"
+          },
+          "pafu_teacher_top2": {
+            "slurm_job": "245728",
+            "device": "cpu",
+            "torch": "2.6.0+cu124",
+            "numpy": "1.26.3",
+            "cluster": "Empire"
+          },
+          "prediction_surprise": {
+            "slurm_job": "245693",
+            "device": "cpu",
+            "torch": "2.6.0+cu124",
+            "numpy": "1.26.3",
+            "cluster": "Empire"
+          },
+          "weaver_sparse": {
+            "slurm_job": "25688319",
+            "slurm_array": "25688319",
+            "slurm_array_task": "5",
+            "slurm_restart_count": 0,
+            "device": "cpu",
+            "torch": "2.5.1+cu121",
+            "numpy": "1.26.4",
+            "python": "3.11.18",
+            "cuda": "12.1",
+            "cluster": "Torch"
+          }
+        }
+      }
+    }
+  },
+  "dinov2_fingerprints": {
+    "v5c": {
+      "empire": {
+        "corpus": "pusht-cog-v5c-marker-r4-d2-t960-20261123",
+        "revision": "f9e44c814b77203eaa57a6bdbbd535f21ede1415",
+        "episodes": 2976,
+        "descriptor_sha256": "e540eaa060efb4da4bdbe5a0a1a3d56abb5ebf4b7ba8df39de42c258a3a1b97b",
+        "metadata_sha256": "8f821e981f69be13a9982936abd267f54a0439bdecf2ce2d851c285d322a0605"
+      },
+      "torch": {
+        "corpus": "pusht-cog-v5c-marker-r4-d2-t960-20261123",
+        "revision": "f9e44c814b77203eaa57a6bdbbd535f21ede1415",
+        "episodes": 2976,
+        "descriptor_sha256": "e540eaa060efb4da4bdbe5a0a1a3d56abb5ebf4b7ba8df39de42c258a3a1b97b",
+        "metadata_sha256": "8f821e981f69be13a9982936abd267f54a0439bdecf2ce2d851c285d322a0605"
+      }
+    },
+    "v5b": {
+      "empire": {
+        "corpus": "pusht-cog-v5b-marker-r4-t960-20261120",
+        "revision": "f9e44c814b77203eaa57a6bdbbd535f21ede1415",
+        "episodes": 2976,
+        "descriptor_sha256": "2b7a8b79442eae23dbbb280d19486bd98307e388b88d7d07dc5ccd303f64a5a8",
+        "metadata_sha256": "363c938bda9c8481f3f1b30d906a69961873d0c2c24d53f184662004a2130626"
+      },
+      "torch": {
+        "corpus": "pusht-cog-v5b-marker-r4-t960-20261120",
+        "revision": "f9e44c814b77203eaa57a6bdbbd535f21ede1415",
+        "episodes": 2976,
+        "descriptor_sha256": "2b7a8b79442eae23dbbb280d19486bd98307e388b88d7d07dc5ccd303f64a5a8",
+        "metadata_sha256": "363c938bda9c8481f3f1b30d906a69961873d0c2c24d53f184662004a2130626"
+      }
+    }
+  },
+  "v5c_best_online_vs_ours": {
+    "baseline": "pafu_kv_aux",
+    "mse_difference": -0.01466545488478409,
+    "percentile_ci95": [
+      -0.02982752792692433,
+      0.0002750617891757024
+    ],
+    "scene_families": 32,
+    "bootstrap_draws": 50000,
+    "bootstrap_seed": 20261204
+  }
+}

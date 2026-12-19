@@ -1,0 +1,142 @@
+{
+  "status": "replay passed; see ranking tie-order sensitivity",
+  "numpy": "1.26.4",
+  "tie_order": {
+    "bytes": 2,
+    "disclosed_after": 4,
+    "original": "first current slot (incumbents can be score sorted)",
+    "sensitivity": "first by acquisition time, with survivors stored chronologically",
+    "best_before": "singleton",
+    "best_after": "singleton",
+    "results": {
+      "command": {
+        "changed_subsets": 578,
+        "changed_actions": 99,
+        "original_wins": 4163,
+        "chronological_wins": 4156,
+        "requests": 6480,
+        "change_pp": -0.10802469135802184
+      },
+      "singleton": {
+        "changed_subsets": 0,
+        "changed_actions": 0,
+        "original_wins": 4261,
+        "chronological_wins": 4261,
+        "requests": 6480,
+        "change_pp": 0.0
+      }
+    }
+  },
+  "training_setups": 96,
+  "development_setups": 48,
+  "samples_per_setup": 135,
+  "bootstrap_draws": 20000,
+  "bootstrap_seed": 191223,
+  "bootstrap_unit": "setup with 9 profiles and 15 goals, conditional on winning rule",
+  "prefix": "Stored before first goal-conditioned overflow. At reveal 0 the actual initial memory is empty.",
+  "suffix": "All 16 sampled streams per cell and cut after any nonterminal overflow. Flip all unobserved response bits, retain command tags.",
+  "static_actions_checked": 155520,
+  "decoder": "Independent training probabilities and terminal decisions. Static policy writes replayed via original capacity controls.",
+  "rows": [
+    {
+      "bytes": 1,
+      "disclosed_after": 8,
+      "first_goal_conditioned_overflow": null,
+      "best": "singleton",
+      "intervals": 28,
+      "overflow_decisions": 12096,
+      "changed_suffix_prefix_comparisons": 1344,
+      "max_abs_error": 2.7755575615628914e-16,
+      "goal_aware_actions_checked": 25920
+    },
+    {
+      "bytes": 1,
+      "disclosed_after": 4,
+      "first_goal_conditioned_overflow": 5,
+      "best": "singleton",
+      "intervals": 28,
+      "overflow_decisions": 108864,
+      "changed_suffix_prefix_comparisons": 6720,
+      "max_abs_error": 2.7755575615628914e-16,
+      "goal_aware_actions_checked": 25920
+    },
+    {
+      "bytes": 1,
+      "disclosed_after": 0,
+      "first_goal_conditioned_overflow": 2,
+      "best": "singleton",
+      "intervals": 28,
+      "overflow_decisions": 181440,
+      "changed_suffix_prefix_comparisons": 20160,
+      "max_abs_error": 3.885780586188048e-16,
+      "goal_aware_actions_checked": 25920
+    },
+    {
+      "bytes": 2,
+      "disclosed_after": 8,
+      "first_goal_conditioned_overflow": null,
+      "best": "goal_cover",
+      "intervals": 28,
+      "overflow_decisions": 10368,
+      "changed_suffix_prefix_comparisons": 960,
+      "max_abs_error": 2.220446049250313e-16,
+      "goal_aware_actions_checked": 25920
+    },
+    {
+      "bytes": 2,
+      "disclosed_after": 4,
+      "first_goal_conditioned_overflow": 5,
+      "best": "singleton",
+      "intervals": 28,
+      "overflow_decisions": 107136,
+      "changed_suffix_prefix_comparisons": 6336,
+      "max_abs_error": 3.3306690738754696e-16,
+      "goal_aware_actions_checked": 25920
+    },
+    {
+      "bytes": 2,
+      "disclosed_after": 0,
+      "first_goal_conditioned_overflow": 3,
+      "best": "singleton",
+      "intervals": 28,
+      "overflow_decisions": 155520,
+      "changed_suffix_prefix_comparisons": 14400,
+      "max_abs_error": 3.3306690738754696e-16,
+      "goal_aware_actions_checked": 25920
+    }
+  ],
+  "expanded_path_sha256": {
+    "1/8/projection": "51c74667d2697cac5840060900d7e2f84daaad514f9c487aa08e439fc061a10f",
+    "1/8/secondary": "51c74667d2697cac5840060900d7e2f84daaad514f9c487aa08e439fc061a10f",
+    "1/8/command": "1854e959422a92aaddfed1bf79cae7d9a5f81f2ac36911206f93e1371945598c",
+    "1/8/singleton": "ae746c7563447616d2561eab18e23ffa4222c270558226fa948fbee950900f59",
+    "1/4/projection": "20e60c5b0f78ee4e21e16901e0956c986c4290558c0d0edd770bda1f719df5f5",
+    "1/4/secondary": "a857c43d3e1b32172fb7aa03776b63f707adedc065aad2bd3f58ac2a09a7f7af",
+    "1/4/command": "72746d18fefcd7d7e38ee559a5ff3eef339c2a27da005fb62020842b0aeaf730",
+    "1/4/singleton": "34e45b04e28931a0ed0079e80689681af8040656971289b63cc8c4ade1108a43",
+    "1/0/projection": "ae9bcdda98792c3b2fc4d7a0e1c8015114acc37ccda3434171b0a9a5e2c33b53",
+    "1/0/secondary": "940b044f13b420095667189a9e15be2f2b10d3ccd9c4be4960287c7dd5642303",
+    "1/0/command": "3f51899f60098e778fadc0504a217ca9e76d6bd20ded29e4f20bf40816964bee",
+    "1/0/singleton": "7d653d9d1c31bfcdff69e63639d9ba127e285dfe532af2e993d206f604929424",
+    "2/8/projection": "628a6f23e0e4ba1987fa7afdc01c690ca97f31fe5b19cd8cae136b1a2fd01547",
+    "2/8/secondary": "628a6f23e0e4ba1987fa7afdc01c690ca97f31fe5b19cd8cae136b1a2fd01547",
+    "2/8/command": "ce129cb757040abe8a53f8959b0e7ac069804c010da570c9a07cf0cf3599a9bc",
+    "2/8/singleton": "c3c800e7d384d7016388a4254476113dd1a951d07877645278a8e8755716040e",
+    "2/4/projection": "eb8742138fb266fee9905561a943aa0726abcdc37d1ff903c3482a70f06ebcda",
+    "2/4/secondary": "f75afb4bda39de888135a238909036ba58029867c66c0d72b938242a66a509ed",
+    "2/4/command": "30436f44a49116cce3c9c9423ce6c6dc68d29f38d556bfe79e906c39a2166312",
+    "2/4/singleton": "5472f76207744051dc0319a77ac738e7ff1685ed50443d6bddcb159c058ef6b8",
+    "2/0/projection": "382000a73d16f358f1e8e19b65d87e9e9a552a7bccfac7a7d00cce314daac44c",
+    "2/0/secondary": "de39cc8051398c3715e7d911e5fc136f0fe9a5adeaea79eff8b1f637d05b884f",
+    "2/0/command": "5a856f4c2c8e60bb78ed08244809dc5b0737ecef7e6ee3dd4ccdd8bec817bc0a",
+    "2/0/singleton": "f92e4fe9ac906377d839d22004b5496d3e867c80e64ea6bc2ed04630b7d6f377"
+  },
+  "hashes": {
+    "physical_fetch_goal_time_checks.py": "c4b1af4987a5facbc6501114efad320eceaddf93412d13f7c9d12a63fac5d143",
+    "physical_fetch_load_audit.py": "753a5d90fb78b0774a200d5489d0cf176f4e4dddfb7324f0e840540e23d492c4",
+    "goal_time.json": "c04b80e358affb15685344fe395e0327ddda8883c1f4966bd42123d1946ef507",
+    "goal_time.md": "695bca9ef879560e300f2686beafb130ea25faed3c5a1ec3153d270bbab195a0",
+    "capacity.json": "92176e20cce38ea86b14ca51cb4adf3084130875bd218b7fd0b5b679f229e2b2",
+    "physical_fetch_goal_time.py": "577abdee4660ae0d51f429140cbe919e5734359bbbd0b68ea7c61279dc3e876b"
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "stage": "development",
+  "reserved_evaluation_opened": false,
+  "variants": ["v5b", "v5c"],
+  "training_families": 960,
+  "development_families": 32,
+  "siblings": 3,
+  "feature_encoder": "frozen I-JEPA",
+  "feature_coordinates": 5120,
+  "preprocessing_seed": 6703,
+  "input_rank": 128,
+  "output_rank": 128,
+  "reader_selector_seed_pairs": [[17, 113], [29, 127], [43, 149]],
+  "recent_observations": 4,
+  "history_slots": 2,
+  "slot_bytes": 528,
+  "forecast_horizons": [6, 12],
+  "control_clock_offset": -20,
+  "loss": "mean full-dimensional standardized MSE",
+  "batch_size": 64,
+  "optimizer": "AdamW",
+  "weight_decay": 0.0001,
+  "acquisition": {
+    "reader_width": 256,
+    "reader_epochs_per_stage": 60,
+    "reader_initial_lr": 0.001,
+    "reader_lr_schedule": "cosine",
+    "shared_reader_history_probabilities": {
+      "uniform_pair": 0.5,
+      "uniform_singleton": 0.15,
+      "fifo": 0.2,
+      "empty": 0.15
+    },
+    "selector_width": 256,
+    "selector_epochs": 30,
+    "selector_lr": 0.001,
+    "selector_clip_norm": 1,
+    "selector_objective": "exact terminal expected stochastic risk",
+    "selector_temperature": 1,
+    "deployment": "greedy",
+    "random_retention_evaluation": "exact terminal reservoir marginal",
+    "cross_family_swap_seed": 4113
+  },
+  "coadaptation": {
+    "rounds": 3,
+    "adapter_epochs_per_round": 10,
+    "selector_epochs_per_round": 10,
+    "adapter_lr": 0.0001,
+    "selector_lr": 0.001,
+    "clip_norm": 1,
+    "adapter_query_weights": {"early": 0.5, "terminal": 0.5},
+    "selector_query_weights": {"early": 0, "terminal": 1},
+    "fixed_history_probabilities": {"reservoir": 0.5, "fifo": 0.5},
+    "current_history_temperature": 1,
+    "round_seed_formula": "selector_seed + 41353 * round_index_1_based",
+    "deployment": "greedy"
+  },
+  "extra_arms": {
+    "A5": {
+      "architecture": "zero-output residual four-head cross-attention",
+      "query": "frozen recent predictor hidden layer",
+      "memory": "projected observation, age and corresponding action",
+      "heads": 4,
+      "width": 256,
+      "training_schedule": "same reader and selector settings as acquisition",
+      "matched_control": "always-empty cross-attention"
+    },
+    "joint": {
+      "initialization": "A4 except A-empty for the capacity control",
+      "arms": ["joint_empty", "joint_adapter", "A7"],
+      "rounds": 3,
+      "epochs_per_round": 10,
+      "policy_loss": "exact terminal risk computed with current predictor",
+      "selector_lr": 0.001,
+      "reader_lr": 0.0001,
+      "clip_norm_per_group": 1,
+      "optimizer_reset_after_each_round": true,
+      "observation_encoder_frozen": true
+    }
+  },
+  "interval": {
+    "seed": 65433,
+    "method": "paired family percentile bootstrap",
+    "level": 0.95,
+    "resamples": 20000,
+    "population": "development families conditional on fixed reader and selector seeds"
+  },
+  "simulator_interactions": 0
+}

@@ -9,7 +9,7 @@ on the 96 validation scene pairs with the unchanged step-3/4 code, and compares 
 losses with the tracked evidence (identical / close / differs). --verify-only stops after the check.
 
 BM_MOTION_ROOT is the folder holding the original deployment folders (/scratch/xy3257 on Burst, or
-wherever the motion-v2-frozen-assets-v1 tar was unpacked). BM_REPO defaults to this checkout. Runs on
+where motion_v2.literature.assets staged the verified tar on Torch). BM_REPO defaults to this checkout. Runs on
 one GPU with the settings of the original run: deterministic algorithms, no TF32, four threads,
 CUBLAS_WORKSPACE_CONFIG=:4096:8. --seed is unused (reader, student and RNG seeds are fixed at 17/29/43).
 Writes <out>/online_replay_seed<seed>.json and the full replay under <out>/online/<interval>/.

@@ -1,0 +1,99 @@
+{
+  "phase": "development_only",
+  "data": "fresh_train_20261125",
+  "inputs": "raw I-JEPA, actions, query clock",
+  "family_ranges_half_open": {
+    "reader": [
+      0,
+      384
+    ],
+    "selector": [
+      384,
+      512
+    ],
+    "development": [
+      512,
+      608
+    ]
+  },
+  "annotation_available_to_fit": false,
+  "approved_tensor_keys": [
+    "x",
+    "act",
+    "q",
+    "y"
+  ],
+  "selector_keys": [
+    "x",
+    "act",
+    "q"
+  ],
+  "recent": 4,
+  "historical_slots": 2,
+  "persistent_bytes_per_slot": 528,
+  "horizons": [
+    3,
+    6
+  ],
+  "primary": "raw I-JEPA MSE at +3 and +6",
+  "diagnostic": "position MSE via frozen step2 decoder",
+  "principal_components": {
+    "seed": 2718,
+    "in_rank": 128,
+    "out_rank": 128,
+    "precision": "float32",
+    "normalization": "all individual observed prefixes on reader training split",
+    "output": "individual raw future targets"
+  },
+  "fixed_seeds": {
+    "reader": [
+      17,
+      29,
+      43
+    ],
+    "selector": [
+      17,
+      29,
+      43
+    ]
+  },
+  "checkpoint": "last",
+  "deployment": "greedy",
+  "optimizer": {
+    "method": "AdamW",
+    "batch_size": 64,
+    "weight_decay": 0.01,
+    "grad_clip": 1
+  },
+  "acquisition": {
+    "lr": 0.001,
+    "base_epochs": 60,
+    "adapter_epochs": 60,
+    "selector_epochs": 50,
+    "selector_loss": "exact stochastic terminal risk",
+    "training_queries_per_episode": 2,
+    "shared_history_probabilities_before_dropout": {
+      "fifo": 0.25,
+      "coverage": 0.15,
+      "uniform": 0.4,
+      "full": 0.2
+    },
+    "memory_dropout": 0.15,
+    "slot_dropout": 0.05,
+    "bootstrap_seed": 686
+  },
+  "coadaptation": {
+    "rounds": 3,
+    "adapter_epochs_per_round": 5,
+    "selector_epochs_per_round": 10,
+    "adapter_lr": 0.0001,
+    "selector_lr": 0.0002,
+    "bootstrap_seed": 702,
+    "terminal_noninferiority_ratio": 1.01
+  },
+  "paired_bootstrap": {
+    "draws": 20000,
+    "unit": "family",
+    "conditional_on_seeds": true
+  }
+}

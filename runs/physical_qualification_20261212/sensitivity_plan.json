@@ -1,0 +1,21 @@
+{
+  "status": "post-hoc development diagnostic after finding that 1.8× inertia changed mean predicted rotation by 7.33° yet added 0.017 pp to a CoG-aware controller at 8° tolerance",
+  "question": "Does changing required precision make inertia matter? Does this persist when goals require nonzero motion?",
+  "freeze": "Hold every stored physical state, candidate trajectory, evaluated pose and family weight fixed. Do not select an endpoint or refit any learner. Report all breakpoints, with and without the zero-angle goal.",
+  "degrees": [
+    2,
+    4,
+    6,
+    8,
+    10,
+    12
+  ],
+  "metrics": [
+    "state success",
+    "common best action",
+    "CoG value",
+    "inertia given CoG value",
+    "mean absolute angular regret, in degrees"
+  ],
+  "bootstrap": "Paired 20000 family resamples over 32 six-sibling development families, seed 12012. No fresh families. No confirmatory interpretation."
+}

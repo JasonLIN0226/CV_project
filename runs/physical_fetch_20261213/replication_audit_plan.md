@@ -1,0 +1,3 @@
+# Independent check of the new 48 development setups
+
+Use [the fixed replication design](replicate.md). Check both new banks against prior seed IDs, source hashes, probe order, calibration commands and every goal label. Count center exits, no-impact success and missing puck observations at every prefix. Replay one fresh joint speed and one long probe per setup with RNG 29111 using the [independent scene builder](collision_audit.md). Exclude each generator's repeated speed. Check all 26 observed ticks and substep contacts. Separately recompute the paired action scores and bootstrap intervals from the selected action IDs, including the 80-probe endpoint. No policy fitting or tuning enters this audit.

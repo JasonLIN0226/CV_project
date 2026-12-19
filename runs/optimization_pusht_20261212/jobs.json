@@ -1,0 +1,182 @@
+{
+  "date": "2026-12-12",
+  "timezone": "America/New_York",
+  "stage": "development",
+  "confirmation_allowed": false,
+  "slurm": {
+    "cluster": "Torch",
+    "study": "optimization_pusht_20261212",
+    "primary_hardware": "L40S",
+    "cpu_fallback_for_training": false,
+    "array_index": "6 * reader_index + 3 * variant_index + actor_index"
+  },
+  "reader_seeds": [
+    17,
+    29,
+    43
+  ],
+  "actor_seeds": [
+    17,
+    29,
+    43
+  ],
+  "variants": [
+    "v5b",
+    "v5c"
+  ],
+  "historical_cue_supervised_predictor": true,
+  "preprocessing": "paired",
+  "recent_frames": 4,
+  "history_slots": 2,
+  "bytes_per_slot": 528,
+  "protocol": {
+    "train_episodes": 2880,
+    "dev_families": 32,
+    "siblings": 3,
+    "evaluation_horizons": [
+      6,
+      12
+    ],
+    "objectives": [
+      "terminal",
+      "dense"
+    ],
+    "terminal_weight": {
+      "terminal": 1,
+      "dense": 0.5
+    },
+    "seeds_fixed_in_bootstrap": true,
+    "resample_unit": "family",
+    "resamples": 20000,
+    "bootstrap_seed": 20261212,
+    "diagnostic_panel_train_families": 24,
+    "diagnostic_epochs": [
+      0,
+      1,
+      2,
+      5,
+      10,
+      15,
+      20,
+      25,
+      30
+    ],
+    "high_confidence": 0.95,
+    "wrong_tolerance": 0.000001,
+    "teacher_rounds": 3,
+    "teacher_epochs_per_round": 30,
+    "selector_width": 256,
+    "selector_epochs": 30,
+    "optimizer": "AdamW",
+    "learning_rate": 0.001,
+    "weight_decay": 0.0001,
+    "clip": 1,
+    "batch": 64,
+    "initial_tau": 1,
+    "tau_schedules": {
+      "B1": "constant",
+      "B2": "max(0.1,10^(-e/29))",
+      "B3": "constant",
+      "B4": "max(0.1,10^(-e/29))"
+    },
+    "teacher_start": [
+      "B0",
+      "B3",
+      "B4"
+    ],
+    "delays": [
+      5,
+      10,
+      20,
+      30,
+      "native"
+    ],
+    "delay_epochs": 6,
+    "permutation_seed": 20261212,
+    "deploy": "greedy",
+    "checkpoint": "last"
+  },
+  "submitted_job_ids": {
+    "cpu_graph_checks": 26367865,
+    "branch_checks": 26368485,
+    "combined_gradients": 26369992,
+    "gpu_graph_check": 26367499,
+    "alternate_gpu_check": 26368488,
+    "warm_first": 26367420,
+    "warm_receipt_recheck": 26369569,
+    "warm_cross": 26368546,
+    "fit_first": 26367591,
+    "fit_cross": 26368989,
+    "estimate_first": 26368976,
+    "estimate_cross": 26368990,
+    "nodes_first": 26368977,
+    "nodes_cross": 26368991,
+    "nodes_summary_first": 26369799,
+    "nodes_summary_cross": 26369801,
+    "compute_first": 26368978,
+    "compute_cross": 26368992,
+    "compute_summary_first": 26369804,
+    "compute_summary_cross": 26369809,
+    "survival": 26367804,
+    "survival_report": 26368015,
+    "survival_development": 26370757,
+    "survival_development_report": 26370759,
+    "objectives_terminal_first": 26368410,
+    "objectives_mixed_first": 26368993,
+    "objectives_terminal_rest": 26368994,
+    "objectives_mixed_rest": 26368995,
+    "objectives_summary_first": 26369796,
+    "objectives_summary_full": 26369797,
+    "only_if_26368410_0_fails": {
+      "resume_missing_objectives": 26371450,
+      "summary_first": 26371451,
+      "summary_full": 26371452
+    },
+    "delay_replay_pilot": 26369568,
+    "delay_replay": 26369570,
+    "delay_encode": 26369571,
+    "delay_checks": 26369747,
+    "delay_cost_tables_first": [
+      26369886,
+      26369890
+    ],
+    "delay_cost_tables_rest": 26369895,
+    "delay_first": 26369892,
+    "delay_rest": 26369896,
+    "delay_report_first": 26369893,
+    "delay_report_full": 26369897,
+    "delay_nodes_first": 26369994,
+    "delay_nodes_rest": 26369995,
+    "delay_nodes_report_first": 26369997,
+    "delay_nodes_report_full": 26370018
+  },
+  "recovery_20261212": {
+    "warm_v5c_reader43_actor29": 26373334,
+    "delay_encode_v5b_h200": 26373335,
+    "delay_cost_tables_v5b": 26373428,
+    "delay_cost_tables_v5c_original": 26369890,
+    "delay_first": 26373429,
+    "delay_report_first": 26373430,
+    "delay_cost_tables_rest": 26373431,
+    "delay_nodes_first": 26373432,
+    "delay_nodes_report_first": 26373433,
+    "fit_cross_16": 26373658,
+    "nodes_cross_16": 26373659,
+    "compute_cross_16": 26373660,
+    "estimate_cross": 26373662,
+    "nodes_summary_cross": 26373663,
+    "compute_summary_cross": 26373664,
+    "delay_rest": 26373665,
+    "delay_report_full": 26373666,
+    "delay_nodes_rest": 26373668,
+    "delay_nodes_report_full": 26373669
+  },
+  "notes": [
+    "Submission IDs are not completion receipts. Check Slurm accounting and job outputs.",
+    "26368546_16 exceeded 45 minutes. Only the affected warm start was resubmitted, with 80 minutes and two CPUs. The loader checks completed components by digest before reuse.",
+    "The replacement reports depend on original array indices 6 through 15 and 17 plus the replacement for 16. Original reports dependent on the entire affected arrays are superseded.",
+    "26369571_0 stopped before creating clean delay features. On L40S the maximum relative error against the archived H200 features was 0.00031835, above 0.0001. Retry on H200 retains the same threshold, inputs and weights. The distractor job on H200 had zero difference on the 256 compatibility frames. The first dependent delay chain was cancelled by Slurm apart from the distractor cost table.",
+    "Replay pilot 26369485 failed before reading data because the script directory shadowed the simulator module. Its dependent job 26369486 never ran. The corrected pilot is listed above.",
+    "Initial short-episode test was corrected for the single-query case before rerunning. No training weights changed."
+  ]
+}

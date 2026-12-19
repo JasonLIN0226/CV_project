@@ -38,8 +38,10 @@ SPLITS = ("train", "validation")
 TRAIN_CONDITIONS = ("recent_only", "random_pair", "random_single", "marker")
 
 
-def load(data: Path, features: Path):
-    index = [r for r in json.loads((data / "observation_index.json").read_text())["records"] if r["split"] in SPLITS]
+def load(data: Path, features: Path, splits=SPLITS):
+    if not set(splits) <= set(SPLITS):
+        raise ValueError(f"supported splits are {SPLITS}")
+    index = [r for r in json.loads((data / "observation_index.json").read_text())["records"] if r["split"] in splits]
     eps = []
     for r in index:
         ev = json.loads((data / "evaluation_only" / f"{r['id']}.json").read_text())

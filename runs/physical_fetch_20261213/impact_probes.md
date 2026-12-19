@@ -1,0 +1,20 @@
+# Can separate slides reveal the physics needed at impact?
+
+Auxiliary [collision F1 diagnostic](collision.md). Reuse the original 96 training and 48 development fixtures, 16 joint commands and five late goals. Primary calibration uses the original first eight probes. Repeat with all 16 to measure sensitivity to sampling density. This screen changes the world model and gives every arm the same visible resting fixture. That fixture is additional information relative to the primary fixed prior. No selector, byte-budget claim, simulator change, new bank or qualification decision.
+
+## Freeze the decision model
+
+Fit one 192-tree Extra Trees regression forest (seed 613, minimum leaf size 2) on the 864 training profile pairs. Its 80 outputs predict success for every command and goal. The inputs are the two log frictions and masses, visible gripper-to-near-puck offsets and surface gap at rest, and three physical features. Write f = m₁/(m₁ + m₂). Use f, f²/μ₂ and μ₁ times the gap. In an ideal one-dimensional collision at fixed restitution the far puck's launch speed scales with f, and its sliding range scales with squared speed divided by friction. Near-puck friction impedes reaching the second puck. These features are hypotheses. The learned outcome table handles deviations from that approximation. Choose the maximal predicted success for each late goal with ties resolved by the first command.
+
+At development time, change only the parameter input to this model. **Recent** averages predictions over training profile pairs with the observed stationary fixture. **Private** supplies the actual parameters. Marginal diagnostics supply only the true frictions, masses, near profile or far profile and average over 64 fixed training draws for the missing entries. Also report the ceiling from directly maximizing archived physical success over the common command set. Directly observing parameters still requires the learned model to translate them into actions.
+
+## Estimate parameters from single-puck measurements
+
+Pool the 576 training profiles over object identity. For each sensor, train one 96-tree Extra Trees inverse model (seed 614, minimum leaf size 2, square-root feature sampling) to predict both log parameters. Use only single-puck calibration and its training physics labels. Augment each training profile with 12 partial masks drawn from the prescribed eight-of-sixteen order distribution and its complete eight-speed record. Use a presence mask and zero-impute unobserved measurements. If no calibration is available for one puck use the training mean in log space. No fitted inverse output is used to train the decision model. Evaluate once on disjoint fixture groups. No development labels tune either model.
+
+* **Tokens** use only the four-bit forward displacement bin of each observed command. Pool both training objects and all profiles for each speed and count training sixteenth-quantile cuts at or below the observation.
+* **Endpoint** replaces bins with the corresponding unquantized final forward displacement.
+* **Motion** uses active puck and gripper forward displacements at all 26 steps, finite differences and summary motion features. No parked object, rotation, simulator forces, true velocities or joint collision responses are inputs. This is an expanded sensor.
+* **Motion at 1 mm** rounds the two displacement streams to the nearest millimeter before computing motion features. It checks dependence on measurement precision.
+
+For each reconstruction report parameter error, task success and paired changes from privately correcting one block at a time. The sampled profiles cross pucks, not isolated masses and frictions within a puck. Substitutions are diagnostics of forecast sensitivity and can put estimates off distribution. They do not identify causal effects of varying one physical constant. Compare all arms on the same development fixtures using 20,000 whole-fixture percentile bootstrap draws at seed 191223. Hold fitted models fixed. Do not pool with other screens.

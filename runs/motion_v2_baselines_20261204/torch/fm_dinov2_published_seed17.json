@@ -1,0 +1,139 @@
+{
+  "task": "fm_dinov2_published",
+  "seed": 17,
+  "device": "cuda",
+  "host": "gl006.hpc.nyu.edu",
+  "python": "3.11.18",
+  "torch": "2.5.1+cu121",
+  "numpy": "1.26.4",
+  "threads": 5,
+  "config": "configs/motion_v2/frozen.yaml",
+  "source_sha256": "d8c0e6ab9e0638422a6900dc2f621327cb05279863b8c94836459bc31504a839",
+  "slurm_job_id": "25689560",
+  "seconds": 358.1781029701233,
+  "info": {
+    "verification": {
+      "step2": 1232,
+      "dataset": true,
+      "evidence": 171,
+      "longgap_receipt": 391,
+      "longgap_features": 194
+    },
+    "manifests": {
+      "ordinary": "9ac43b81eb75456e17f3542e64e8a0ab58282207752ae3712836f6d2ea20032a",
+      "long_gap": "18185ffb796ff954d6d577f0bf134aea22febc54899400411a98e6fe36334925"
+    },
+    "batch_equivalence_max_abs": 0.0,
+    "descriptor_index_sha256": "0b53076b4eec3d9a1cd62d78417f73ffe280500888165748f360859b06ef46b3",
+    "fm_dinov2_published": {
+      "variant": "published",
+      "tuples_per_epoch": 18828,
+      "updates": 2950,
+      "held_out_pairs": 51,
+      "held_out_listwise": [
+        2.3389750503687465,
+        2.3427714582802595,
+        2.346209852246271,
+        2.3533852715423142,
+        2.371350878333124,
+        2.3599263492989655,
+        2.3592750104729103,
+        2.3580698077805375,
+        2.359610646473613,
+        2.3593794009535785
+      ],
+      "best_epoch": 1,
+      "parameters": 13794816
+    }
+  },
+  "environment": "motion_v2",
+  "method": "fm_dinov2_published",
+  "reader_seeds": [
+    17,
+    29,
+    43
+  ],
+  "fit_seed": 17,
+  "results": {
+    "ordinary": {
+      "fm_dinov2_teacher_top2": {
+        "memory": "privileged (reads the future)",
+        "seeds": [
+          17
+        ],
+        "position_mse_+3": 0.014876730375810134,
+        "feature_mse_+3": 0.23005852972530827,
+        "position_mse_+3_matched_reader": 0.014716287748439293,
+        "position_mse_+3_per_seed": [
+          0.014876730375810134
+        ],
+        "position_mse_+6": 0.017976388094374292,
+        "feature_mse_+6": 0.2413281234727077,
+        "position_mse_+6_matched_reader": 0.017937566104034977,
+        "position_mse_+6_per_seed": [
+          0.017976388094374292
+        ],
+        "success_rate": 0.5416666666666666
+      },
+      "fm_dinov2_published": {
+        "memory": "full history",
+        "seeds": [
+          17
+        ],
+        "position_mse_+3": 0.016560659785375853,
+        "feature_mse_+3": 0.22698935805541845,
+        "position_mse_+3_matched_reader": 0.015665470777421534,
+        "position_mse_+3_per_seed": [
+          0.016560659785375853
+        ],
+        "position_mse_+6": 0.019050151860215237,
+        "feature_mse_+6": 0.24105753829685192,
+        "position_mse_+6_matched_reader": 0.017947004355670176,
+        "position_mse_+6_per_seed": [
+          0.019050151860215237
+        ],
+        "success_rate": 0.421875
+      }
+    },
+    "long_gap": {
+      "fm_dinov2_teacher_top2": {
+        "memory": "privileged (reads the future)",
+        "seeds": [
+          17
+        ],
+        "position_mse_+3": 0.04021464990196915,
+        "feature_mse_+3": 0.3251847715070781,
+        "position_mse_+3_matched_reader": 0.04062068192536772,
+        "position_mse_+3_per_seed": [
+          0.04021464990196915
+        ],
+        "position_mse_+6": 0.045076310955407366,
+        "feature_mse_+6": 0.3477492875919123,
+        "position_mse_+6_matched_reader": 0.04582756186140214,
+        "position_mse_+6_per_seed": [
+          0.045076310955407366
+        ],
+        "success_rate": 0.3229166666666667
+      },
+      "fm_dinov2_published": {
+        "memory": "full history",
+        "seeds": [
+          17
+        ],
+        "position_mse_+3": 0.03352502671881505,
+        "feature_mse_+3": 0.327074021326957,
+        "position_mse_+3_matched_reader": 0.03280159854673811,
+        "position_mse_+3_per_seed": [
+          0.03352502671881505
+        ],
+        "position_mse_+6": 0.03830004311769667,
+        "feature_mse_+6": 0.3585393932616936,
+        "position_mse_+6_matched_reader": 0.03702763803575026,
+        "position_mse_+6_per_seed": [
+          0.03830004311769667
+        ],
+        "success_rate": 0.5833333333333334
+      }
+    }
+  }
+}

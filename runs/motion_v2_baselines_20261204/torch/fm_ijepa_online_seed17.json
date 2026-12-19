@@ -1,0 +1,100 @@
+{
+  "task": "fm_ijepa_online",
+  "seed": 17,
+  "device": "cuda",
+  "host": "gl006.hpc.nyu.edu",
+  "python": "3.11.18",
+  "torch": "2.5.1+cu121",
+  "numpy": "1.26.4",
+  "threads": 5,
+  "config": "configs/motion_v2/frozen.yaml",
+  "source_sha256": "d8c0e6ab9e0638422a6900dc2f621327cb05279863b8c94836459bc31504a839",
+  "slurm_job_id": "25689256",
+  "seconds": 355.034184217453,
+  "info": {
+    "verification": {
+      "step2": 1232,
+      "dataset": true,
+      "evidence": 171,
+      "longgap_receipt": 391,
+      "longgap_features": 194
+    },
+    "manifests": {
+      "ordinary": "9ac43b81eb75456e17f3542e64e8a0ab58282207752ae3712836f6d2ea20032a",
+      "long_gap": "18185ffb796ff954d6d577f0bf134aea22febc54899400411a98e6fe36334925"
+    },
+    "batch_equivalence_max_abs": 0.0,
+    "fm_ijepa_online": {
+      "variant": "online",
+      "tuples_per_epoch": 18828,
+      "updates": 2950,
+      "held_out_pairs": 51,
+      "held_out_listwise": [
+        1.4061831007833065,
+        1.3866289972683081,
+        1.3778701351460627,
+        1.3781300282132798,
+        1.3700078038201815,
+        1.3714914517702113,
+        1.371253160002151,
+        1.3713714962420256,
+        1.378437608451659,
+        1.3757847386281847
+      ],
+      "best_epoch": 5,
+      "parameters": 16023040
+    }
+  },
+  "environment": "motion_v2",
+  "method": "fm_ijepa_online",
+  "reader_seeds": [
+    17,
+    29,
+    43
+  ],
+  "fit_seed": 17,
+  "results": {
+    "ordinary": {
+      "fm_ijepa_online": {
+        "memory": "bounded",
+        "seeds": [
+          17
+        ],
+        "position_mse_+3": 0.02389398184259705,
+        "feature_mse_+3": 0.25020401844798584,
+        "position_mse_+3_matched_reader": 0.023452191419009127,
+        "position_mse_+3_per_seed": [
+          0.02389398184259705
+        ],
+        "position_mse_+6": 0.02744583350648709,
+        "feature_mse_+6": 0.2662965587678951,
+        "position_mse_+6_matched_reader": 0.027451313645778946,
+        "position_mse_+6_per_seed": [
+          0.02744583350648709
+        ],
+        "success_rate": 0.0
+      }
+    },
+    "long_gap": {
+      "fm_ijepa_online": {
+        "memory": "bounded",
+        "seeds": [
+          17
+        ],
+        "position_mse_+3": 0.04205961404807656,
+        "feature_mse_+3": 0.2668512295608111,
+        "position_mse_+3_matched_reader": 0.04159564163838319,
+        "position_mse_+3_per_seed": [
+          0.04205961404807656
+        ],
+        "position_mse_+6": 0.04428996324233713,
+        "feature_mse_+6": 0.2824574418875858,
+        "position_mse_+6_matched_reader": 0.04381536995473948,
+        "position_mse_+6_per_seed": [
+          0.04428996324233713
+        ],
+        "success_rate": 0.0
+      }
+    }
+  }
+}

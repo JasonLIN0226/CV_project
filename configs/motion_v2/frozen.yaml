@@ -1,8 +1,6 @@
-# Motion v2 online validation on the frozen study assets (scripts/evaluate/motion_v2_online.py).
-# BM_MOTION_ROOT holds the original deployment folders: /scratch/xy3257 on Burst, or the folder the
-# motion-v2-frozen-assets-v1 tar was unpacked into (the tar keeps these relative paths; data.zip and
-# motion-v2-step34-cpu-20261101.zip must be unzipped in place to give `dataset` and `longgap_receipt`).
-# Every input is checked against a recorded SHA256 before anything runs (environments/motion_v2/frozen.py).
+# Original Motion v2 readers and both validation intervals. BM_MOTION_ROOT holds the two deployment trees.
+# On Torch, motion_v2.literature.assets verifies the shared tar and stages them there.
+# Each evaluation checks the registered input hashes again (environments/motion_v2/frozen.py).
 environment: motion_v2
 assets:
   step2: ${BM_MOTION_ROOT}/motion-v2-20261031-deployment3/repo/results/motion_v2/v2_3_1/step2_gpu_attempt1
@@ -10,6 +8,11 @@ assets:
   evidence: ${BM_REPO}/results/motion_v2/step3_4_recovery1/terminal_evidence/repo/results/motion_v2/step3_4_recovery1/gpu
   longgap_receipt: ${BM_MOTION_ROOT}/motion-v2-20261101-step34-deployment2/repo/results/motion_v2/step3_4/cpu
   longgap_features: ${BM_MOTION_ROOT}/motion-v2-20261101-step34-deployment2/repo/results/motion_v2/step3_4_recovery1/gpu/longgap_features
+baselines:          # scripts/train_baselines/motion_v2.py; the Gate settings (configs/gate/team_bundle.yaml)
+  pafu_kv: {steps: 1000}
+  pafu_kv_repo: {max_states: 20000}
+  pacc: {steps: 3000}
+  framemorrow: {epochs: 10, hidden: 512, layers: 4, dinov2_revision: f9e44c814b77203eaa57a6bdbbd535f21ede1415}
 protocol:
   reader_seeds: [17, 29, 43]
   student_seeds: [17, 29, 43]
