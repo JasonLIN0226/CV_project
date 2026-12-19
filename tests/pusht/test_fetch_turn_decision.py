@@ -50,9 +50,9 @@ class ActionModelTests(unittest.TestCase):
         np.testing.assert_array_equal(B.packed(table,tokens,ids),codes[ids])
 
     @unittest.skipUnless((T.OUT/"decision_live.json").exists(),"Full archived physical study required")
-    def test_certificate_and_fits(self):
-        cap,three,dec,model,live = (json.loads((T.OUT/(k+".json")).read_text())
-                                    for k in ("capacity","three_bits","decoding","decision","decision_live"))
+    def test_certificate(self):
+        cap,three,live = (json.loads((T.OUT/(k+".json")).read_text())
+                          for k in ("capacity","three_bits","decision_live"))
         assert live["archive"]==T.sha(T.OUT/"decision.json")
         self.assertEqual(live["deliveries"],288)
         losses = 0
@@ -62,6 +62,10 @@ class ActionModelTests(unittest.TestCase):
             self.assertLessEqual(max(a["corrected"]["sizes"][:-1]),8)
             losses += low
         self.assertEqual(losses,14)
+
+    @unittest.skipUnless((T.WORK/"dev.npz").is_file(), "Requires the generated FetchTurn development bank")
+    def test_frozen_fits(self):
+        dec,model = (json.loads((T.OUT/(k+".json")).read_text()) for k in ("decoding","decision"))
         test = T.measurements(T.read("dev"))
         for name,r in model["receipts"].items():
             fit = T.WORK/(name+"_decision.pt")
