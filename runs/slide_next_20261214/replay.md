@@ -1,3 +1,0 @@
-# Live reconstruction on the same development fixtures
-
-Re-execute the eight calibration launches and one requested delivery on every physical sibling. Use a deterministic goal based on fixture seed and sibling modulo eight to cover all cases. Restore the fixture for each shot. Pass only the current measured response and command through the encoder. Keep the two bytes between shots. At each overflow replay the causal projection locally and compare its final memory, command ID and delivery trace to the batch analysis. This checks implementation and physics under deterministic replay. It does not increase the independent sample count. If an exact check fails, preserve the failure and diagnose it before relying on the outcome.

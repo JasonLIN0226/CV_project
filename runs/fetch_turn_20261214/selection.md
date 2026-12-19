@@ -1,7 +1,0 @@
-# Did placement noise change the selected records or their content?
-
-Post hoc decomposition after [the reseating test](reseat.md). With all eight measurements from the nominal and perturbed simulations in hand, run the same irreversible projection on each and record the identities of the two saved commands. Cross those identities with the two sets of measurements before applying the same frozen outcome model. The off-diagonal cells reassign the measurements of the selected commands using the other trajectory. They require retrospective access, so they are diagnostic only.
-
-The row index is the source of identities and the column is the source of the measurements. Label original and perturbed by 0 and 1 respectively. The exact change is S11 − S00. Attribute to switching identities the average of S10 − S00 and S11 − S01. Attribute to the measurement channel the average of S01 − S00 and S11 − S10. Also report the interaction S11 − S10 − S01 + S00 and the two orderings separately. No identification of a path-specific causal mediator is assumed. This includes the effect of the intervention on both write and read inputs.
-
-Compare the change of the pair versus GRU success gap using paired family resamples, for both sensors. Keep the controls and distribution in the original study. A difference in the change of the gap can be informative even when both controllers deteriorate. No new training.

@@ -1,5 +1,0 @@
-# Can the first shipment be encoded more accurately?
-
-Several training screens favor inspecting all far pucks before all near pucks. The binary fixed register used only eight bits on the initial eight far parts and reserved eight bits for a best choice that does not yet exist. Test the strongest seven training candidates with an improved legal streaming register.
-
-Place eight ternary codes for the far parts into a single 16-bit word in base three. For each incoming near part, read the two live far codes from its lot. Compare the two new actions with the best so far. After every second arrival, discard both consumed far codes. Pack the best action and its rounded training-model probability using the remaining capacity. No floating estimate survives an update. For readability use a nondecreasing number of score levels over time. Match the response, marginal and sensor codebook variants of the binary control. Check each case against the one- and two-future-observation planning rules and the calibrated landing and motion regressions. Use 128 permutations per training pilot fixture and seed 72986. Stop if the lead criterion fails.

@@ -1,0 +1,19 @@
+{
+  "seeds": [17, 29, 43],
+  "optimizer": {
+    "width": 48, "batch_size": 128, "lr": 0.002, "weight_decay": 0.0001,
+    "clip": 1.0, "temperature": 1.0, "beta": 0.1
+  },
+  "initialization": {"mode": "ce", "objective": "regret", "epochs": 12},
+  "epochs": 24,
+  "starts": ["warm", "cold"],
+  "arms": {
+    "exact_regret": {"mode": "exact", "objective": "regret"},
+    "exact_brier": {"mode": "exact", "objective": "mse"},
+    "ce": {"mode": "ce", "objective": "regret"},
+    "imitation": {"mode": "imitation", "objective": "imitation"},
+    "rank": {"mode": "exact", "objective": "rank"},
+    "sample4": {"mode": "sampled", "objective": "regret", "paths": 4},
+    "sample40": {"mode": "sampled", "objective": "regret", "paths": 40}
+  }
+}

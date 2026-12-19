@@ -1,7 +1,0 @@
-# Four-path initialization comparison on CPU
-
-The original H200 grid remains pending beyond one fit. After the original supervised weights arrived in the local mirror, the same four-path comparison became possible on CPU. Two of six random-start fits had finished at this decision. This study is exploratory. Keep the prespecified primary H200 comparison.
-
-Compare 30 epochs of four-path sampled RL from the mixed supervised checkpoint against the identical CPU algorithm from random initialization. Use all three fitted pairs, both renderings, the same PyTorch CPU version, raw inputs, data order, random numbers, update count and frozen world models as [cold4](local.md). The supervised start inherits dense preprocessing and additional training. This compares initialization with matched **continuation** compute. The end-to-end cost differs.
-
-Evaluate greedy mixed forecast MSE and final marker retention, with matched differences (supervised start minus random) on native development episodes. Use [the same longer delays](hold_plan.md) and measure final forecast MSE and marker retention there. Also compare forecast MSE to the unchanged starting policy and continued supervised training. Archive the per-family paired differences. Resample the 32 families with replacement 20,000 times with seed 65433 after averaging siblings and fits. No test or confirmation data and no tuning from this exercise.

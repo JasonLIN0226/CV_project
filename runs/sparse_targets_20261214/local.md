@@ -1,3 +1,0 @@
-# Local four-path fallback
-
-With the H200 allocation pending and its estimated wait above an hour, repeat the same matched target change locally with four sampled paths using the archived CPU warm4 and cold4 reference data. The data, terminal plus earlier weighting and treatments follow [the 16-path plan](protocol.md). The four-path and sixteen-path results will be kept separate. Start with all three supervised initializations. Use the CPU random starts as the secondary analysis. Compare like with like. A four-path result does not answer whether increasing the sampling budget changes that effect.

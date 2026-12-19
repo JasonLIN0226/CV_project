@@ -1,7 +1,0 @@
-# When do the sampled training paths start to keep the cue?
-
-The [initial exposure estimate](exposure.md) and [terminal ablation](terminal.md) create a question. The random selector almost never keeps the marked frame through the last query. Yet both terminal and mixed supervision eventually yield high greedy marker retention. An initial probability on development histories says little about a policy changing every minibatch.
-
-Replay the three random-start, four-path CPU fits under each objective on v5c, the rendering for which the original training marker schedule is locally available for diagnostics. Do not use marker timing during training. Save the sampled post-deletion slot indices in memory. Require exact agreement with the original fit's input and code digests, epoch risk curve, work counts and final parameters before loading any diagnostic timing labels. Use no validation data. Report all six paths of optimization.
-
-Measure actual first final hit, first group of four with mixed hit status, early and late exposure and the proportion of histories with any hit. Every training update before the first final hit under terminal-only training has no example of a marked frame present at the scored query. Intermediate memories and the four paths' forecast costs can still differ. This is a within-training diagnostic. It does not identify a causal mechanism or estimate a population-level effect.

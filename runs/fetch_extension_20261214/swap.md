@@ -1,8 +1,0 @@
-# Does the choice really use the friction ahead?
-
-The fitted calibration versus reactive gain in this extension exceeds the finite contrast for information about only the downstream surface. To isolate this, intervene on archived calibration evidence inside each reset and mass. The three siblings differ only on the two later sections of the surface. They have identical delivery observations through the decision and the same calibration commands. A recorded memory from a different sibling therefore changes earlier responses while matching all other method inputs. Evaluate all nine ordered source–target pairs per fixed load and family for the same goals. Check exact equality of current inputs and report two contrasts.
-
-- Correct versus uniform donor including self. Here the donor is independent of the actual downstream track given the finite triple. It can sometimes be correct by chance. Since the target remains uniform and the common donor is independent, this gap cannot exceed the value of perfect state information plus any shortfall of the donor policy from the empirical best common action.
-- Correct versus the average over the two other siblings. This intervention forces mismatch and can exaggerate the gain.
-
-Use deployed decisions, never retune controllers, and aggregate by entire family as before. A policy ignoring calibration must have a zero effect. Test whether the mean advantage of calibration over the reactive baseline is fully accounted for by aligning the downstream track. Remaining effects could be caused by calibration of mass or initial friction, a better model or a shared finite-set prior. This is a diagnostic within the same development runs, without a selector comparison claim.

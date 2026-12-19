@@ -1,9 +1,0 @@
-# Does direct optimization change the household result?
-
-This exploratory comparison reuses [the AI2-THOR development corpus](../room_feedback_20261211/protocol.md), the three frozen RGB checkpoints and the recorded simulator transitions. No new simulator calls or held-out test rooms. Training uses rooms 1–16. Evaluate on the five previously inspected development rooms 21–25.
-
-Compare a fresh selector and the original supervised selector as initializations for 30 epochs of direct expected-loss optimization. Cross these starts with terminal-only and mixed feedback. The mixed loss weights the final query by 1/2 and each of eight earlier clocks by 1/16. Each supervised start uses its corresponding original objective. Both starts have equal additional updates, while the supervised arm also used prior training. The clean comparison between feedback schedules starts both selectors from the same random weights.
-
-At each update recompute probabilities under the current selector for every reachable pair at all nine overflow decisions. Differentiate the exact expected cost from the initial pair, including all subsequent choices. Check values and gradients on an exhaustive trajectory tree. Average prices over the three possible final sites only after verifying that the selector inputs are identical. No request or future outcome enters the selector. Use AdamW at 0.001, weight decay 0.0001, gradient norm clip 1 and 64 histories per batch. Deploy the final epoch greedily.
-
-Primary diagnostic is supervised-start minus fresh-start mixed feedback on final Brier and restoration success. Also report earlier Brier, site coverage, the two original controls, their one-round improvement controls, and the site-coverage heuristic. Compare commands using physically recorded transitions. Resample paired rooms with all seeds, requests, arrangements and routes together. These intervals describe variation across just five development rooms.

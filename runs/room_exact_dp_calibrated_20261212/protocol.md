@@ -1,9 +1,0 @@
-# Does changing the reader that prices decisions change the selected views?
-
-Development-only follow-up to [direct household DP](../room_exact_dp_20261212/protocol.md). The calibrated reader uses a privileged reference image of every camera pose with all fixture states zero, including development poses. Its weights are learned on training rooms only. This is a diagnostic of reader quality and selector training. It assumes additional observations at deployment.
-
-Use the same two tasks, 16 training rooms, five previously examined development rooms, three seeds and two archived views. Rebuild the historical calibrated reader. Restore the original frozen RGB reader and recompute selector inputs exclusively from that reader and the original RGB stream. Verify the original greedy DP paths against the archived pair at every overflow and reproduce the raw scores. Reproduce calibrated coverage and both previously supervised, raw-price controls.
-
-For each combination of initialization (fresh or original supervised) and objective (final or mixed), compare the existing RGB-cost selector with an otherwise identical direct-DP fit priced by the calibrated reader. All weights at initialization, minibatch order, 30 epochs, clock weights and optimizer agree within each comparison. The supervised initialization is always the original raw-price checkpoint. No calibration image is supplied to the selector. Evaluate both prices with the same calibrated reader. For a separate readout effect, score unchanged raw-cost paths with each reader.
-
-Primary comparison is calibrated minus raw training prices for a fresh mixed-feedback selector at common calibrated evaluation. Measure final Brier, restoration success and site coverage. Also compare against coverage plus raw confidence. Use the 120 verified historical physical transitions and all 3,125 paired room bootstrap resamples. No new simulator sessions or test rooms.
