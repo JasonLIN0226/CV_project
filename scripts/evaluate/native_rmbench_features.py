@@ -68,9 +68,12 @@ def _read_state(path: Path, checksum: str):
     # the same numeric types as the independent trained-bank check.
     from numpy.core import multiarray as multi
     allowed = [np.dtype, np.ndarray, multi.scalar, multi._reconstruct]
-    for fn in allowed[2:]:
-        for key in ("numpy.core.multiarray", "numpy._core.multiarray"):
-            allowed.append((fn, f"{key}.{fn.__name__}"))
+    # PyTorch 2.5 accepts callables only. Later versions also accept a
+    # qualified-name alias for checkpoints written under another NumPy version.
+    if tuple(map(int, torch.__version__.split(".")[:2])) >= (2, 6):
+        for fn in allowed[2:]:
+            for key in ("numpy.core.multiarray", "numpy._core.multiarray"):
+                allowed.append((fn, f"{key}.{fn.__name__}"))
     allowed.extend({type(np.dtype(t)) for t in ("float32", "float64", "int32", "int64",
                                                "uint32", "uint8", "bool")})
     with torch.serialization.safe_globals(allowed):

@@ -3,7 +3,7 @@
 The code was moved out of experiments/, which no longer exists in the working tree. "Old" below
 always means the file at the base commit, read with `git show fe69074:<path>`.
 
-1. The historical record (docs, results, reports, handoff) is byte-identical to the base commit.
+1. The historical files remain byte-identical. The live roadmap is the single addition.
 2. Code that was extracted "unchanged" really is: each function or class has the same source text
    as the one it came from; moved files differ only in their import block.
 3. The package and the scripts import nothing from results/ or experiments/.
@@ -152,8 +152,12 @@ def statements(text):
 def test_the_historical_record_is_unchanged():
     if git("cat-file", "-e", BASE).returncode != 0:
         pytest.skip("not a git checkout with the base commit")
-    changed = git("diff", "--name-status", BASE, "--", *PROTECTED).stdout.strip()
-    assert changed == "", f"protected files differ from {BASE}:\n{changed}"
+    diff = git("diff", "--name-status", BASE, "--", *PROTECTED)
+    assert diff.returncode == 0, diff.stderr
+    # Require an addition, so no replacement of any historical file is permitted.
+    assert diff.stdout.splitlines() == [
+        "A\tdocs/context-retention-for-pretrained-world-models.md"
+    ], f"unexpected changes to the historical record since {BASE}:\n{diff.stdout}"
 
 
 @pytest.mark.parametrize("new, old, names", VERBATIM, ids=[f"{n}<-{Path(o).name}" for n, o, _ in VERBATIM])

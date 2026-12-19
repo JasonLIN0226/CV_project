@@ -91,7 +91,12 @@ class PhysicalReplay(unittest.TestCase):
         target = M.rotate_target(bank)
         arrays,choice,lost = M.fit_model(x,target,np.repeat(np.arange(96)%4,18))
         for key,array in self.model.items():
-            SAME(array,arrays[key])
+            if key == "edges":
+                # A quantile can round to the adjacent double. Every class must stay identical.
+                np.testing.assert_array_max_ulp(array, arrays[key], maxulp=1)
+                SAME(np.digitize(target, array), np.digitize(target, arrays[key]))
+            else:
+                SAME(array,arrays[key])
         fit = json.loads(M.FIT.read_text())
         SAME(lost,fit["loss"])
         self.assertEqual(choice,fit["choice"])

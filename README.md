@@ -5,9 +5,9 @@ studies that decision on controlled tasks: every method sees the same **four rec
 may keep **two memory items** (R = 4, B = 2), on top of a frozen I-JEPA ViT-H/14 encoder and a
 frozen future predictor. Methods differ only in what fills the two memory slots.
 
-The [memory-policy theory note](output/pdf/budgeted-memory-world-models-theory-revised.pdf)
-compares memory-keeping methods by the information they retain, the targets they learn, and the
-conditions under which their decisions minimize prediction risk. [LaTeX source](docs/budgeted-memory-world-models-theory.tex)
+For the environment-independent package, see the [portable branch](https://github.com/JasonLIN0226/CV_project/tree/codex/portable-retention).
+This working snapshot includes the [live experiment roadmap](docs/context-retention-for-pretrained-world-models.md)
+and the [physical decision comparison](runs/fetch_critic_20261219/README.md).
 
 This file is the single guide: [results](#current-results) · [layout](#repository-layout) ·
 [1. environment](#1-set-up-the-environment) · [2. models](#2-get-the-models-download-or-train) ·
@@ -254,7 +254,8 @@ BM_SYN=<Synergy assets> BM_SYN_STUDENTS=<released students> python -m pytest -q 
 
 ## The historical record
 
-`docs/`, `results/`, `reports/` and `handoff/` are unchanged and remain the record of how each
+The original files under `docs/`, `results/`, `reports/` and `handoff/` are unchanged. The new
+experiment roadmap is the only addition to these directories. The originals record how each
 result was first produced: protocols, preregistrations, raw outputs, checksums and reports in
 English and Chinese. Start with `docs/GATE_RETENTION_COMPARISON_LATEST.md` (Gate),
 `docs/QUALIFIED_READER_RETENTION_DEV_ZH.md` and
