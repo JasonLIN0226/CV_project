@@ -4,7 +4,7 @@ Choose which observations a frozen world model keeps. The selector sees the reta
 
 The [method code](src/retention/methods) works with arrays or callbacks. It has no environment imports. An [environment](src/retention/environments) supplies observations, a frozen forecast or cost function, and measurements. [Baselines](src/retention/baselines/README.md) use the same streaming interface where applicable. Model choices, objectives and training budgets live in [configuration files](configs).
 
-The [Agent Log](docs/agent-log.md) describes how we divided the work, where the agent failed and how we verified the results. [Xintong's log](docs/agent-log-xintong-yang.md) covers Xintong's work on Gate, Synergy and Motion v2.
+The [Agent Log](docs/agent-log.md) describes how we divided the work, where the agent failed and how we verified the results. [Xintong's log](docs/agent-log-xintong-yang.md) covers Xintong's work on Gate, Synergy, Motion v2 and early PushT data.
 
 ## Reproduce the results
 
