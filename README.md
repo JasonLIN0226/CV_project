@@ -4,6 +4,8 @@ Choose which observations a frozen world model keeps. The selector sees the reta
 
 The [method code](src/retention/methods) works with arrays or callbacks. It has no environment imports. An [environment](src/retention/environments) supplies observations, a frozen forecast or cost function, and measurements. [Baselines](src/retention/baselines/README.md) use the same streaming interface where applicable. Model choices, objectives and training budgets live in [configuration files](configs).
 
+The [Agent Log](docs/agent-log.md) describes how we divided the work, where the agent failed and how we verified the results.
+
 ## Reproduce the results
 
 Run from this checkout with Python 3.11. The first two checks require only NumPy. They run offline once the packages are installed.
