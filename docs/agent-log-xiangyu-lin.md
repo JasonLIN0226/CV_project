@@ -1,0 +1,23 @@
+# Appendix. Agent Log (Xiangyu Lin)
+
+## 1. Tools and division of responsibility
+
+I used OpenAI Codex to help design and run the Gate holdout study. The question I wanted to answer was whether a model with room for two past frames could still make the right route prediction in a new scene. I used the agent at three stages of the study.
+
+- **Deciding what to test.** I asked Codex to trace how the team had trained and evaluated each selector and explain what the existing comparisons established. That helped me separate two questions. How often does training produce a usable selector? Once trained, how well does it work on unfamiliar videos? I chose to study the second question by evaluating fixed checkpoints on the same videos. After comparing our deletion-cost selector with the attention baseline, I obtained nine two-slot Compress to Remember checkpoints from Xintong so we could compare two learned selectors under the same conditions.
+- **Reviewing the experimental design.** I asked Codex to explain what the model could see at each point in a video. I used that description to look for shortcuts. Could the model identify the important frame simply because it contained the only visible change? Could two videos with different routes also have different backgrounds? I used these questions to decide what should vary across scenes and what had to stay identical within each pair.
+- **Turning decisions into checks.** Once I had specified the comparison, Codex implemented the [data generator and evaluator][code], ran the experiments and summarized the predictions. I asked it to show which frames each selector kept and which route it predicted, so I could investigate discrepancies even when the overall accuracy looked right. I also used Codex to run jobs on NYU's cluster and to draft this log from our discussions and experiment records.
+
+## 2. Where the agent failed
+
+- **The first design made the cue too easy to spot.** Codex's initial proposal left out the random background stripes. On an otherwise static background, a brief route cue could stand out simply because it changed the image. A selector sensitive to visual change could then keep the right frame without learning which changes mattered for the future prediction. Generating more scenes with that same design would leave this explanation open.
+- **The agent repeated setup mistakes across sessions.** When I asked Codex to run an experiment on the cluster, it sometimes started troubleshooting from scratch. It might try a direct connection after the web portal had already worked, or interpret a node assignment as evidence that the experiment had started. In one Motion v2 run, the scheduler showed elapsed time while the node was still starting up. The node failed before the evaluator processed another video.
+
+## 3. What I diagnosed and how we verified the setup
+
+- **Adding irrelevant motion without revealing the route.** I asked Codex to preserve the team's random vertical background lines in the new Gate videos. The lines give the selector other visible changes to respond to. Drawing them independently for the two routes would introduce another difference between the videos. We therefore used the scene seed and frame index to [generate the same pattern][lines] for both videos at each time step. We drew lines only where both images showed background, so they could not cover the cue or the moving object. The [verification code][checks] checked the rendered input frames and confirmed that the future targets stayed clean. We applied these checks to 64 ordinary and 64 long-gap scene pairs, 256 videos in total.
+- **Making the working procedure reusable.** I turned the connection steps and recurring fixes into a small Codex skill called `nyu-hpc-connect`. It tells the agent to check the VPN, open the course portal, look for an existing session and verify the host and job ID from a terminal on the compute node. I included a short troubleshooting guide keyed to the symptoms we had seen. For example, a connection timeout calls for checking network access before trying different SSH keys. For batch experiments, I also asked Codex to check the job log and count newly written outputs before reporting progress. That was how we distinguished a node startup failure from an error in the evaluation code.
+
+[code]: https://github.com/JasonLIN0226/CV_project/pull/9/files
+[lines]: https://github.com/JasonLIN0226/CV_project/blob/63b1640a443949594417f5d6c5dac40680a5e3c6/src/bounded_memory/environments/gate/structured_design.py#L194-L244
+[checks]: https://github.com/JasonLIN0226/CV_project/blob/63b1640a443949594417f5d6c5dac40680a5e3c6/src/bounded_memory/environments/gate/prepare_holdout.py#L142-L173
