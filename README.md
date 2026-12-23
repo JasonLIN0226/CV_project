@@ -6,6 +6,20 @@ The [method code](src/retention/methods) works with arrays or callbacks. It has 
 
 The [Agent Log](docs/agent-log.md) describes how we divided the work, where the agent failed and how we verified the results. [Xintong's log](docs/agent-log-xintong-yang.md) covers Xintong's work on Gate, Synergy, Motion v2 and early PushT data. [The PushT log](docs/agent-log-pusht.md) covers the hidden-centre-of-gravity PushT variants, their predictor and the deletion-cost scorer. [Xiangyu's log](docs/agent-log-xiangyu-lin.md) covers the Gate holdout, the comparison with two-slot C2R and the Motion v2 follow-up.
 
+## Sampled backward actor-critic
+
+The [paper implementation and experiment index](research/README.md) covers the four tasks, baselines, ablations and appendix studies. The [shared selector](src/retention/methods/actor_critic.py) samples memory paths and fits a critic backward in time. Only the actor runs at deployment. The [same settings](configs/actor-critic.json) apply across tasks.
+
+From the repository root with Python 3.11, use the [saved policies and paired scores](evidence/paper/README.md).
+
+```sh
+python -m pip install numpy==1.26.4 torch==2.5.1 -e .
+retention verify paper
+retention replay actor-critic
+```
+
+On modified FetchSlide the sampled actor-critic achieved 72.68% success, neural imitation 61.50%, and the exhaustive fitted control 73.73%. The strongest learned video selectors achieved lower error than the actor-critic. The original video training requires external assets.
+
 ## Reproduce the results
 
 Run from this checkout with Python 3.11. The first two checks require only NumPy. They run offline once the packages are installed.
@@ -51,6 +65,7 @@ For Motion, PushT, Gate and Synergy, the compact files support score reproductio
 
 | Method | Training signal | Implementation |
 |---|---|---|
+| Sampled backward actor-critic | Regress later costs on sampled survivor sets and project the improved policy onto a fixed clock basis | [Actor-critic](src/retention/methods/actor_critic.py) |
 | Fitted future values | Average the realized cost after later decisions of the fitted policy, conditional on surviving symbols and time | [Value tables](src/retention/methods/value.py) |
 | Fixed survivors | Score each possible surviving pair immediately as final | Same table with `continuation="fixed"`, or neural cross-entropy with `mode="ce"` |
 | Soft improvement | Include KL to uniform in the continuation and take the modal action at deployment | Same table with `continuation="soft"` |

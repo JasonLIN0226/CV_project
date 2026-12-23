@@ -1,0 +1,775 @@
+{
+  "marker_sha256": "1d3a4f6ae21ad7492c996fc8535424c6fa2ba39a6877d4288049a2de0c9ff110",
+  "bootstrap_seed": 190920,
+  "draws": 20000,
+  "results": {
+    "clean": {
+      "methods": {
+        "Tuned policy gradient": {
+          "any_pct": [
+            82.63888888888889,
+            78.81944444444443,
+            86.45833333333334
+          ],
+          "two_pct": [
+            17.01388888888889,
+            11.11111111111111,
+            23.263888888888886
+          ],
+          "hits_per_seed": [
+            46,
+            96,
+            96
+          ],
+          "terminal_mse": [
+            0.6216186935392519,
+            0.580848265637178,
+            0.6658696569735185
+          ],
+          "versus": {
+            "Direct transfer": [
+              73.26388888888889,
+              66.31944444444444,
+              79.51388888888889
+            ],
+            "Actor with tuned initialization": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "Cached sampled gradient": [
+              7.291666666666666,
+              -3.3584246494910733e-16,
+              14.930555555555554
+            ],
+            "Exact gradient": [
+              0.3472222222222222,
+              -5.555555555555555,
+              6.597222222222221
+            ],
+            "Full-forecast imitation": [
+              2.7777777777777777,
+              -3.4722222222222223,
+              9.375
+            ]
+          }
+        },
+        "Direct transfer": {
+          "any_pct": [
+            9.375,
+            4.513888888888888,
+            15.277777777777775
+          ],
+          "two_pct": [
+            1.736111111111111,
+            0.0,
+            4.513888888888888
+          ],
+          "hits_per_seed": [
+            7,
+            12,
+            8
+          ],
+          "terminal_mse": [
+            0.6384602760275205,
+            0.5976007873192429,
+            0.682603039041472
+          ],
+          "versus": {
+            "Tuned policy gradient": [
+              -73.26388888888889,
+              -79.51388888888889,
+              -66.31944444444444
+            ],
+            "Actor with tuned initialization": [
+              -73.26388888888889,
+              -79.51388888888889,
+              -66.31944444444444
+            ],
+            "Cached sampled gradient": [
+              -65.97222222222221,
+              -73.26388888888889,
+              -57.98611111111111
+            ],
+            "Exact gradient": [
+              -72.91666666666666,
+              -78.47222222222221,
+              -67.00520833333407
+            ],
+            "Full-forecast imitation": [
+              -70.48611111111111,
+              -77.43055555555554,
+              -63.54166666666666
+            ]
+          }
+        },
+        "Actor with tuned initialization": {
+          "any_pct": [
+            82.63888888888889,
+            78.81944444444443,
+            86.45833333333334
+          ],
+          "two_pct": [
+            13.541666666666666,
+            8.680555555555554,
+            18.75
+          ],
+          "hits_per_seed": [
+            46,
+            96,
+            96
+          ],
+          "terminal_mse": [
+            0.6211889533636471,
+            0.5805204083172915,
+            0.6653655359017041
+          ],
+          "versus": {
+            "Tuned policy gradient": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "Direct transfer": [
+              73.26388888888889,
+              66.31944444444444,
+              79.51388888888889
+            ],
+            "Cached sampled gradient": [
+              7.291666666666666,
+              -3.3584246494910733e-16,
+              14.930555555555554
+            ],
+            "Exact gradient": [
+              0.3472222222222222,
+              -5.555555555555555,
+              6.597222222222221
+            ],
+            "Full-forecast imitation": [
+              2.7777777777777777,
+              -3.4722222222222223,
+              9.375
+            ]
+          }
+        },
+        "Cached sampled gradient": {
+          "any_pct": [
+            75.34722222222221,
+            68.75,
+            81.25
+          ],
+          "two_pct": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "hits_per_seed": [
+            70,
+            63,
+            84
+          ],
+          "terminal_mse": [
+            0.6092744057273699,
+            0.5699660732760095,
+            0.6521572133953062
+          ],
+          "versus": {
+            "Tuned policy gradient": [
+              -7.291666666666666,
+              -14.930555555555554,
+              3.358424649488675e-16
+            ],
+            "Direct transfer": [
+              65.97222222222221,
+              57.98611111111111,
+              73.26388888888889
+            ],
+            "Actor with tuned initialization": [
+              -7.291666666666666,
+              -14.930555555555554,
+              3.358424649488675e-16
+            ],
+            "Exact gradient": [
+              -6.944444444444444,
+              -12.152777777777777,
+              -2.083333333333333
+            ],
+            "Full-forecast imitation": [
+              -4.513888888888888,
+              -9.722222222222221,
+              1.0416666666666663
+            ]
+          }
+        },
+        "Exact gradient": {
+          "any_pct": [
+            82.29166666666666,
+            77.77777777777777,
+            86.45833333333333
+          ],
+          "two_pct": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "hits_per_seed": [
+            91,
+            63,
+            83
+          ],
+          "terminal_mse": [
+            0.6137049257134397,
+            0.5736077782516885,
+            0.6577110738338282
+          ],
+          "versus": {
+            "Tuned policy gradient": [
+              -0.3472222222222222,
+              -6.597222222222221,
+              5.555555555555555
+            ],
+            "Direct transfer": [
+              72.91666666666666,
+              67.00520833333333,
+              78.47222222222221
+            ],
+            "Actor with tuned initialization": [
+              -0.3472222222222222,
+              -6.597222222222221,
+              5.555555555555555
+            ],
+            "Cached sampled gradient": [
+              6.944444444444444,
+              2.083333333333333,
+              12.152777777777777
+            ],
+            "Full-forecast imitation": [
+              2.4305555555555554,
+              -2.083333333333333,
+              7.291666666666666
+            ]
+          }
+        },
+        "Full-forecast imitation": {
+          "any_pct": [
+            79.8611111111111,
+            73.6111111111111,
+            85.76388888888889
+          ],
+          "two_pct": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "hits_per_seed": [
+            73,
+            74,
+            83
+          ],
+          "terminal_mse": [
+            0.6098651766984,
+            0.5700387414958743,
+            0.6533396936668497
+          ],
+          "versus": {
+            "Tuned policy gradient": [
+              -2.7777777777777777,
+              -9.375,
+              3.4722222222222223
+            ],
+            "Direct transfer": [
+              70.48611111111111,
+              63.54166666666666,
+              77.43055555555554
+            ],
+            "Actor with tuned initialization": [
+              -2.7777777777777777,
+              -9.375,
+              3.4722222222222223
+            ],
+            "Cached sampled gradient": [
+              4.513888888888888,
+              -1.0416666666666663,
+              9.722222222222221
+            ],
+            "Exact gradient": [
+              -2.4305555555555554,
+              -7.291666666666666,
+              2.083333333333333
+            ]
+          }
+        }
+      },
+      "receipts": {
+        "index": "d255c444142bdf61047e796262300a5006246ef32970c346659a557c2b20a354",
+        "seeds": {
+          "17": {
+            "world": "86b79370330fc9e996925aa0a49f8abe74f819a1a9ceec6a7c0d1b8dd9387df6",
+            "controls": "906f4453830f812c06e2daa605b0d3cfc43f514b7ea86afc9163fb14eff29389",
+            "learned_mixed": "154157bb678b977f91fa804c72e853ac5217b5472cdd3c475e344fa05c6e8c86",
+            "Tuned policy gradient": "31693750eb0fc76cc88adc4ac2c6303af1ce0fac0ac7256b9ecd63e28396a855",
+            "Direct transfer": "c521db8772c5b98f3a5b072ee246e38e101ed5d5044e5bb4221fb5991603ed32",
+            "prior_work": {
+              "incremental": {
+                "epochs": 3,
+                "decisions": 6642864,
+                "visits": 6642864,
+                "forecasts": 4456019,
+                "seconds": 205.86666423175484,
+                "parameters": 144082
+              },
+              "total": {
+                "epochs": 33,
+                "decisions": 73071504,
+                "visits": 73071504,
+                "forecasts": 16644062,
+                "seconds": 2579.07111825468,
+                "parameters": 260179
+              }
+            },
+            "prior_policy": "d5590f3c12f9cab5748eb5fec4acfeebe7587d0c32059f04d92267d511d002c3",
+            "Actor with tuned initialization": "4faef0c57e84683bcb4e5435cb1e2159e856248fb1dba54da8527a3ba63fdc07"
+          },
+          "29": {
+            "world": "6aec67718aa34b246113414306d46f1dafbe9ac6359675c47644c0263a9561f0",
+            "controls": "b177bdb0595106f0184e55f43e34f8d38b27e6d65ff10ac9f657773c0c930a6a",
+            "learned_mixed": "897865decff7cbf03483f31073b721632ac56260176cc58719111db2d8894a55",
+            "Tuned policy gradient": "14d162266c8f4eb741a574c7a7ed841ceb533eba80fe672d2fb64c19f9551d03",
+            "Direct transfer": "5081ce59c21a71ee50e529c2c898b51e90ad364b1a10e691cc745f0cebd1dea7",
+            "prior_work": {
+              "incremental": {
+                "epochs": 3,
+                "decisions": 6642864,
+                "visits": 6642864,
+                "forecasts": 4597348,
+                "seconds": 210.76751132216305,
+                "parameters": 144082
+              },
+              "total": {
+                "epochs": 33,
+                "decisions": 73071504,
+                "visits": 73071504,
+                "forecasts": 19160184,
+                "seconds": 2830.2793599390425,
+                "parameters": 260179
+              }
+            },
+            "prior_policy": "db60e59c916833047ae60d78102d13fed3e6b73b9f984aa60c5ba4d5a9cca1ae",
+            "Actor with tuned initialization": "31d131815a608acb175460f4e488b3a8a14b45d02a8a61824dcc328e9e513a0b"
+          },
+          "43": {
+            "world": "442721726359b3260fad45f1445dbbaed869edd314f9986c86ca5d19cdd1f1e1",
+            "controls": "671f64fa4c8690703454aa1a77bf24c4ea3791cd8bcc60b046573cb857f52c93",
+            "learned_mixed": "e13c8bd7125359ebd2358795f4cce5a380d97f105373fb39810806610ab33b62",
+            "Tuned policy gradient": "84787b449b35588215adca0a840a63815b995aaed63c9b784a977ba00f5c9102",
+            "Direct transfer": "fa5b99781367c16fc04c39031867c4192bd5cfc4364a00b511761a464b6afeba",
+            "prior_work": {
+              "incremental": {
+                "epochs": 3,
+                "decisions": 6642864,
+                "visits": 6642864,
+                "forecasts": 4716553,
+                "seconds": 749.3879601340741,
+                "parameters": 144082
+              },
+              "total": {
+                "epochs": 33,
+                "decisions": 73071504,
+                "visits": 73071504,
+                "forecasts": 19123992,
+                "seconds": 3579.2539541320875,
+                "parameters": 260179
+              }
+            },
+            "prior_policy": "a67c40a83d717e849985aef208933648286cac9469245e79a794500fba79b697",
+            "Actor with tuned initialization": "400dbbcc427f3accb6ccfde0b45e1a4b809e72a4b73dc892e9e8bc553ea762f6"
+          }
+        }
+      }
+    },
+    "distractors": {
+      "methods": {
+        "Tuned policy gradient": {
+          "any_pct": [
+            1.3888888888888888,
+            0.0,
+            3.472222222222222
+          ],
+          "two_pct": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "hits_per_seed": [
+            1,
+            2,
+            1
+          ],
+          "terminal_mse": [
+            0.5661262537663182,
+            0.5273407545716812,
+            0.6071616295259447
+          ],
+          "versus": {
+            "Direct transfer": [
+              -1.3888888888888886,
+              -4.861111111111111,
+              2.083333333333333
+            ],
+            "Actor with tuned initialization": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "Cached sampled gradient": [
+              -1.3888888888888888,
+              -3.819444444444444,
+              1.0416666666666665
+            ],
+            "Exact gradient": [
+              0.0,
+              -1.7361111111111112,
+              2.083333333333333
+            ],
+            "Full-forecast imitation": [
+              -1.3888888888888886,
+              -3.8194444444444446,
+              1.0416666666666665
+            ]
+          }
+        },
+        "Direct transfer": {
+          "any_pct": [
+            2.7777777777777777,
+            0.3472222222222222,
+            5.902777777777777
+          ],
+          "two_pct": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "hits_per_seed": [
+            3,
+            2,
+            3
+          ],
+          "terminal_mse": [
+            0.5685383913417656,
+            0.5298733659243832,
+            0.6095067849305148
+          ],
+          "versus": {
+            "Tuned policy gradient": [
+              1.3888888888888886,
+              -2.083333333333333,
+              4.861111111111111
+            ],
+            "Actor with tuned initialization": [
+              1.3888888888888886,
+              -2.083333333333333,
+              4.861111111111111
+            ],
+            "Cached sampled gradient": [
+              0.0,
+              -3.125,
+              3.8194444444444438
+            ],
+            "Exact gradient": [
+              1.3888888888888888,
+              -1.3888888888888888,
+              4.861111111111111
+            ],
+            "Full-forecast imitation": [
+              0.0,
+              -3.4722222222222223,
+              3.819444444444444
+            ]
+          }
+        },
+        "Actor with tuned initialization": {
+          "any_pct": [
+            1.3888888888888888,
+            0.0,
+            3.472222222222222
+          ],
+          "two_pct": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "hits_per_seed": [
+            1,
+            2,
+            1
+          ],
+          "terminal_mse": [
+            0.5661779654522736,
+            0.5273878626603012,
+            0.6072110034525394
+          ],
+          "versus": {
+            "Tuned policy gradient": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "Direct transfer": [
+              -1.3888888888888886,
+              -4.861111111111111,
+              2.083333333333333
+            ],
+            "Cached sampled gradient": [
+              -1.3888888888888888,
+              -3.819444444444444,
+              1.0416666666666665
+            ],
+            "Exact gradient": [
+              0.0,
+              -1.7361111111111112,
+              2.083333333333333
+            ],
+            "Full-forecast imitation": [
+              -1.3888888888888886,
+              -3.8194444444444446,
+              1.0416666666666665
+            ]
+          }
+        },
+        "Cached sampled gradient": {
+          "any_pct": [
+            2.7777777777777777,
+            1.0416666666666665,
+            4.861111111111111
+          ],
+          "two_pct": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "hits_per_seed": [
+            5,
+            2,
+            1
+          ],
+          "terminal_mse": [
+            0.5655514706547061,
+            0.5266427053293834,
+            0.6065217260633492
+          ],
+          "versus": {
+            "Tuned policy gradient": [
+              1.3888888888888888,
+              -1.0416666666666665,
+              3.819444444444444
+            ],
+            "Direct transfer": [
+              0.0,
+              -3.8194444444444438,
+              3.125
+            ],
+            "Actor with tuned initialization": [
+              1.3888888888888888,
+              -1.0416666666666665,
+              3.819444444444444
+            ],
+            "Exact gradient": [
+              1.3888888888888888,
+              -0.3472222222222222,
+              3.472222222222222
+            ],
+            "Full-forecast imitation": [
+              1.1102230246251565e-16,
+              -2.4305555555555554,
+              2.4305555555555554
+            ]
+          }
+        },
+        "Exact gradient": {
+          "any_pct": [
+            1.3888888888888888,
+            0.3472222222222222,
+            2.7777777777777777
+          ],
+          "two_pct": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "hits_per_seed": [
+            3,
+            0,
+            1
+          ],
+          "terminal_mse": [
+            0.5653621486077707,
+            0.5264395016530115,
+            0.6062742690840321
+          ],
+          "versus": {
+            "Tuned policy gradient": [
+              0.0,
+              -2.083333333333333,
+              1.7361111111111112
+            ],
+            "Direct transfer": [
+              -1.3888888888888888,
+              -4.861111111111111,
+              1.3888888888888888
+            ],
+            "Actor with tuned initialization": [
+              0.0,
+              -2.083333333333333,
+              1.7361111111111112
+            ],
+            "Cached sampled gradient": [
+              -1.3888888888888888,
+              -3.472222222222222,
+              0.3472222222222222
+            ],
+            "Full-forecast imitation": [
+              -1.3888888888888888,
+              -3.125,
+              0.0
+            ]
+          }
+        },
+        "Full-forecast imitation": {
+          "any_pct": [
+            2.7777777777777777,
+            0.6944444444444444,
+            5.208333333333333
+          ],
+          "two_pct": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "hits_per_seed": [
+            2,
+            2,
+            4
+          ],
+          "terminal_mse": [
+            0.5655879771543874,
+            0.5266155653814268,
+            0.6065312560233805
+          ],
+          "versus": {
+            "Tuned policy gradient": [
+              1.3888888888888886,
+              -1.0416666666666665,
+              3.8194444444444446
+            ],
+            "Direct transfer": [
+              0.0,
+              -3.819444444444444,
+              3.4722222222222223
+            ],
+            "Actor with tuned initialization": [
+              1.3888888888888886,
+              -1.0416666666666665,
+              3.8194444444444446
+            ],
+            "Cached sampled gradient": [
+              -1.1102230246251565e-16,
+              -2.4305555555555554,
+              2.4305555555555554
+            ],
+            "Exact gradient": [
+              1.3888888888888888,
+              0.0,
+              3.125
+            ]
+          }
+        }
+      },
+      "receipts": {
+        "index": "770dafb9f2316a7c7b07b4680c3421bdfaa177ff1bd608fdfdc13b739dfe72e5",
+        "seeds": {
+          "17": {
+            "world": "b65fb7f8872a90a3819e3d22a2439b25042c26823a5aae97989a286e37091e18",
+            "controls": "26e3e2d2ba19ea1b25cce75e7673764247d40015c83c08faf85284b15470fe01",
+            "learned_mixed": "e41267e6a76839a080b9e89732548b842d89a2e649a085c1445ec6d617596f7d",
+            "Tuned policy gradient": "264511e1ff1737ac40115afc6b0361263e988b296668da8f4e56a8b7c2ab7972",
+            "Direct transfer": "7e9473d07b13f94393e6032f362730125af6e1cdfe6c27a184f5cd824f20138b",
+            "prior_work": {
+              "incremental": {
+                "epochs": 3,
+                "decisions": 6642864,
+                "visits": 6642864,
+                "forecasts": 4440261,
+                "seconds": 168.78097596392035,
+                "parameters": 144082
+              },
+              "total": {
+                "epochs": 33,
+                "decisions": 73071504,
+                "visits": 73071504,
+                "forecasts": 10377313,
+                "seconds": 4732.189517749939,
+                "parameters": 260179
+              }
+            },
+            "prior_policy": "dd11e27c46656b986d136ab32ff35310c6647128b7c683e3f66a51a0b69c97af",
+            "Actor with tuned initialization": "059cca5249524c5efae531c6499d4d3491c49d479df779f40ef6bf68410ac761"
+          },
+          "29": {
+            "world": "4a3cd84b11d5caca5c1c23f2d14b850697f8647b428888473fa298bcec9a65f2",
+            "controls": "8f805bd44842c4ac2f26b41546c617cad7d706c6750056510ae9832b0ed07b93",
+            "learned_mixed": "08c27c2e06a5fb060c3420e81faa01831413eee560b0336026684ef9c89037ef",
+            "Tuned policy gradient": "5595fca5368fc7a0bef85cc0d31d96b03ee743c361080aaa55b6cda404def811",
+            "Direct transfer": "83b50aeeeb024cedba2962094ee9fa41e4dbed881eab44ef6bc1dff40c187ef2",
+            "prior_work": {
+              "incremental": {
+                "epochs": 3,
+                "decisions": 6642864,
+                "visits": 6642864,
+                "forecasts": 4447262,
+                "seconds": 214.1074591469951,
+                "parameters": 144082
+              },
+              "total": {
+                "epochs": 33,
+                "decisions": 73071504,
+                "visits": 73071504,
+                "forecasts": 10413917,
+                "seconds": 4432.872019364033,
+                "parameters": 260179
+              }
+            },
+            "prior_policy": "6d38092189b81a774f78a761b24e37749af8562f3111327b188434e6a4ad1258",
+            "Actor with tuned initialization": "c6f95d3c07fffe690b3c47341f44a10ed88afe2c3084830163e2f619ffe2e968"
+          },
+          "43": {
+            "world": "0450f3f4c4e652e17533e55de1ab22dfa41b7e32cf83c4b5fed74c0d3f495824",
+            "controls": "8b5fd3a33e47d1710a935ac685ff847761da90e41ee32bfadf510b0766898160",
+            "learned_mixed": "46c71e42c289d4e03acde4594643d69f9fb88e0ad0eb84d192b2893aa8dd8adf",
+            "Tuned policy gradient": "2f656ca4e4de109759a63aa4b497345e638992b3f0c7de93bb785b6d0b47c937",
+            "Direct transfer": "f762c6442e124e305f0a221e51ca1a9d30f5bc7d61e2dc5efdd64b2ed743a546",
+            "prior_work": {
+              "incremental": {
+                "epochs": 3,
+                "decisions": 6642864,
+                "visits": 6642864,
+                "forecasts": 4448162,
+                "seconds": 212.70815417310223,
+                "parameters": 144082
+              },
+              "total": {
+                "epochs": 33,
+                "decisions": 73071504,
+                "visits": 73071504,
+                "forecasts": 10337907,
+                "seconds": 4519.419151936192,
+                "parameters": 260179
+              }
+            },
+            "prior_policy": "38ab549662aa4fdc07d0041837642639ca729e4bed5fd7d3299ed4882ea600e9",
+            "Actor with tuned initialization": "128882888e22107045f82f8a12942b99c1cef8b4449510ea12ab814857c625e6"
+          }
+        }
+      }
+    }
+  }
+}

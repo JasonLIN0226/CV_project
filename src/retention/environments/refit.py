@@ -41,3 +41,33 @@ def networks(root: Path, config, seed):
                 selected = neural.greedy(run.policy, inputs[split]).numpy()
                 results[f"{split}/{tag}"] = _compare(data, selected, reference, tag)
     return results
+
+
+def actor_critic(root, config, seed, *, replay=False):
+    """Compare every held-out decision with the archived actor for this seed."""
+    import torch
+    from . import actor
+    from ..methods import actor_critic as ac
+    from .paper import checked, manifest
+
+    torch.set_num_threads(1)
+    bundle = root.parent / "paper"
+    tag = f"fetch-pickup-{seed}"
+    entry = manifest(bundle)[tag]
+    if replay:
+        model = ac.load(checked(bundle / (tag + "-actor.npz"), entry["actor"]))
+        work = {}
+    else:
+        training = actor.physical(fetch.load(root, "train"))
+        run = actor.train(training, config, seed)
+        model = run.actor
+        work = dict(decisions=run.decisions, requests=run.requests, forecasts=run.forecasts)
+    test = fetch.load(root, "critic")
+    data = actor.ArrayStream(test.features, 2)
+    kept = model.select(data, data.rows).numpy()
+    scores = test.measure(kept)
+    with np.load(checked(bundle / (tag + ".npz"), entry["rows"]), allow_pickle=False) as ref:
+        return {tag: {**work, "success": float(scores["success"].mean()), "count": len(kept),
+                      "changed_memories": int((kept != ref["transfer_kept"]).any(1).sum()),
+                      "changed_commands": int((scores["action"] != ref["transfer_command"]).sum()),
+                      "changed_outcomes": int((scores["success"] != ref["transfer_success"]).sum())}}

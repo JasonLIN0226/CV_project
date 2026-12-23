@@ -1,0 +1,34 @@
+# Our deletion scorer on Motion v2 trained on its exact expected loss (development version 3, exploratory):
+# methods/deletion_cost/motion_v2_exact.py, scripts/prepare_data/motion_v2_fresh_shard.py and
+# scripts/train_scorer/motion_v2_exact_risk.py. `assets` and `fresh` are the blocks of configs/motion_v2/fresh.yaml,
+# unchanged, so scene pairs 0-703 are the ones version 2 used. Registered validation is not read.
+environment: motion_v2
+assets:
+  step2: ${BM_MOTION_ROOT}/motion-v2-20261031-deployment3/repo/results/motion_v2/v2_3_1/step2_gpu_attempt1
+  dataset: ${BM_MOTION_ROOT}/motion-v2-20261031-deployment3/repo/results/motion_v2/v2_2/step1/data/dataset
+  evidence: ${BM_REPO}/results/motion_v2/step3_4_recovery1/terminal_evidence/repo/results/motion_v2/step3_4_recovery1/gpu
+  longgap_receipt: ${BM_MOTION_ROOT}/motion-v2-20261101-step34-deployment2/repo/results/motion_v2/step3_4/cpu
+  longgap_features: ${BM_MOTION_ROOT}/motion-v2-20261101-step34-deployment2/repo/results/motion_v2/step3_4_recovery1/gpu/longgap_features
+fresh:
+  root: ${BM_SCRATCH}/motion_v2_fresh/scenes
+  tables: ${BM_SCRATCH}/motion_v2_fresh/scorer/tables
+  fit_pairs: 512      # scene pairs 0-511: the scorer is trained on these (arm fit512)
+  dev_pairs: 96       # 512-607: monitoring and the dev-selected checkpoint (secondary)
+  holdout_pairs: 96   # 608-703: version 2's holdout, already looked at once; scored only to compare with version 2
+exact_risk:
+  check_pairs: 96         # 704-799: this run's own check, scored once per declared arm
+  extra_fit_pairs: 1024   # 800-1823: added to the fit scenes in arm fit1536
+  seeds: [17, 29, 43]
+  epochs: 50              # fixed; the last checkpoint is the primary result
+  batch_episodes: 64
+  lr: 0.001
+  weight_decay: 0.01
+  width: 256              # ScorerV2, as in version 2
+  alpha_grid: [1, 2, 4, 8, 16]    # prior sharpness: smallest value whose soft attention policy is within
+  alpha_tolerance: 1.10           # this factor of the greedy attention policy on the fit scenes
+  rule_thresholds: [0.10, 0.15, 0.20, 0.25, 0.30]   # hand-rule control; the threshold is chosen on the fit scenes
+  version2:               # numbers of runs/motion_v2_fresh_20261125 (branch motion-v2/clean-rerun) this run must reproduce
+    attention_dev: 0.010388
+    attention_holdout: 0.010813
+    best_pair_dev: 0.0026
+    best_pair_holdout: 0.0030
