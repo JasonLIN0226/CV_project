@@ -6,11 +6,24 @@ The [method code](src/retention/methods) works with arrays or callbacks. It has 
 
 The [Agent Log](docs/agent-log.md) describes how we divided the work, where the agent failed and how we verified the results. [Xintong's log](docs/agent-log-xintong-yang.md) covers Xintong's work on Gate, Synergy, Motion v2 and early PushT data. [The PushT log](docs/agent-log-pusht.md) covers the hidden-centre-of-gravity PushT variants, their predictor and the deletion-cost scorer. [Xiangyu's log](docs/agent-log-xiangyu-lin.md) covers the Gate holdout, the comparison with two-slot C2R and the Motion v2 follow-up.
 
-## Sampled backward actor-critic
+## Sampled retention
 
-The [paper implementation and experiment index](research/README.md) covers the four tasks, baselines, ablations and appendix studies. The [shared selector](src/retention/methods/actor_critic.py) samples memory paths and fits a critic backward in time. Only the actor runs at deployment. The [same settings](configs/actor-critic.json) apply across tasks.
+Our method samples memory paths through recorded episodes and charges each deletion for the loss that follows it. Two estimators compute this remaining loss. The [policy gradient](src/retention/methods/sampled_risk.py) (PG) sums it along the sampled paths. The [backward actor-critic](src/retention/methods/actor_critic.py) (AC) fits a critic from the last decision to the first. We fit both and keep the one with lower loss on held-out training groups. This selects PG on the three video tasks and AC on FetchSlide. We set this rule after evaluating both estimators, so the table shows both. Only the actor runs at deployment. Each estimator uses one configuration across tasks ([PG](research/runs/unified_tuning_20261220/selection.json), [AC](configs/actor-critic.json)).
 
-From the repository root with Python 3.11, use the [saved policies and paired scores](evidence/paper/README.md).
+| Task and metric | PG | AC | Baseline | Gain over baseline [95% CI] |
+|---|---:|---:|---|---|
+| Cued turn, 25 frames, route accuracy (%) ↑ | **87.37** | 59.64 | Future similarity, 54.69 | 32.68 [26.69, 38.15] |
+| Cued turn, 41 frames, route accuracy (%) ↑ | **86.98** | 51.43 | Future similarity, 52.47 | 34.51 [29.95, 38.67] |
+| Occlusion, MSE ↓ | **0.006395** | 0.014986 | PaFu-KV, 0.010796 | 0.00440 [0.00393, 0.00489] |
+| PushT, clean, MSE ↓ | **0.3976** | 0.4061 | PaFu-KV, 0.4056 | 0.0079 [0.0057, 0.0102] |
+| PushT, distractors, MSE ↓ | **0.5191** | 0.5218 | SPACE, 0.5213 | 0.0022 [0.0017, 0.0027] |
+| Modified FetchSlide, success (%) ↑ | 45.26 | **72.68** | Neural imitation, 61.50 | 11.18 [9.36, 12.91] |
+
+Bold marks the chosen estimator, which beats the baseline in every row. The baseline is the best published selector we adapted for occlusion and PushT, future-similarity supervision for cued turns and full-history imitation for FetchSlide. The [video](research/runs/unified_tuning_20261220/results.md) and [FetchSlide](research/runs/sampled_value_20261221/kernel/results.md) reports give the paired comparisons.
+
+Some controls score better still. A selector trained on local deletion labels predicts 94.53% of 41-frame turns. On PushT, [policies trained on precomputed costs](research/runs/sampled_value_20261221/transfer/results.md) of every pair reach 0.3912 clean and 0.5183 with distractors. With distractors, a recurrent compressor (0.5075) and hiding all older frames (0.5156) also do better. After occlusion, a simple salience threshold scores about the same (0.006378). On FetchSlide, exhaustive fitted values reach 73.73% and a peak rule built for the task reaches 76.12%.
+
+The [implementation and experiment index](research/README.md) for *What is worth keeping? Learned context management for world models* covers the four tasks, baselines, ablations and appendix studies. From the repository root with Python 3.11, use the [saved policies and paired scores](evidence/paper/README.md).
 
 ```sh
 python -m pip install numpy==1.26.4 torch==2.5.1 -e .
@@ -18,7 +31,7 @@ retention verify paper
 retention replay actor-critic
 ```
 
-On modified FetchSlide the sampled actor-critic achieved 72.68% success, neural imitation 61.50%, and the exhaustive fitted control 73.73%. The strongest learned video selectors achieved lower error than the actor-critic. The original video training requires external assets.
+`verify paper` recomputes the PG and AC columns from per-example scores. `replay actor-critic` reruns the saved AC policies on FetchSlide. The trained PG weights are not included. The original video training requires external assets.
 
 ## Reproduce the results
 
@@ -65,12 +78,12 @@ For Motion, PushT, Gate and Synergy, the compact files support score reproductio
 
 | Method | Training signal | Implementation |
 |---|---|---|
-| Sampled backward actor-critic | Regress later costs on sampled survivor sets and project the improved policy onto a fixed clock basis | [Actor-critic](src/retention/methods/actor_critic.py) |
+| Sampled policy gradient (PG) | Sample irreversible decisions and propagate each later cost to every preceding decision with a leave-one-out baseline | [Sampled risk](src/retention/methods/sampled_risk.py) |
+| Sampled backward actor-critic (AC) | Regress later costs on sampled survivor sets and project the improved policy onto a fixed clock basis | [Actor-critic](src/retention/methods/actor_critic.py) |
 | Fitted future values | Average the realized cost after later decisions of the fitted policy, conditional on surviving symbols and time | [Value tables](src/retention/methods/value.py) |
 | Fixed survivors | Score each possible surviving pair immediately as final | Same table with `continuation="fixed"`, or neural cross-entropy with `mode="ce"` |
 | Soft improvement | Include KL to uniform in the continuation and take the modal action at deployment | Same table with `continuation="soft"` |
 | Exact policy gradient | Differentiate the expected cost over the selector's own later decisions | [Neural pair policy](src/retention/methods/neural.py) and [general exact recursion](src/retention/methods/exact.py) |
-| Sampled policy gradient | Sample irreversible decisions and propagate each later cost to every preceding decision with a leave-one-out baseline | [Sampled risk](src/retention/methods/sampled_risk.py) |
 
 The fitted estimator groups all feasible prefix pairs by clock and symbol pair. This is an approximation when different histories map to the same symbols. The fitted and neural training recipes use two historical slots. For other budgets, `exact_risk` and `sampled_risk` accept the same callbacks and weights. An exact recursion requires histories to agree on the policy and costs whenever they have the same retained indices and clock. Its state count grows combinatorially.
 
